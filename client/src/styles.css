@@ -833,3 +833,40 @@ select { font: inherit; font-size: 13px; padding: 11px 14px; border: 1px solid v
   .eng-card-txt b { font-size: 16px; } .eng-card.big .eng-card-txt b { font-size: 19px; }
 }
 @media (max-width: 1280px) { .mega-eng .eng-cards { display: none; } }
+/* Fine Jewellery menu */
+.fj-wrap { display: grid; grid-template-columns: 280px 1fr; }
+.fj-side { background: #f6f3ee; padding: 26px 26px 24px max(24px, calc((100vw - 1240px) / 2)); display: flex; flex-direction: column; }
+.fj-side h5 { font-family: var(--serif); text-transform: none; letter-spacing: 0; font-size: 19px; color: var(--charcoal); font-weight: 500; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid #e3ddd2; }
+.fj-side a { display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; margin: 0 -12px; border-radius: 4px; font-size: 14.5px; }
+.fj-side a i { font-style: normal; opacity: 0; transform: translateX(-6px); transition: .25s; color: var(--gold-d); }
+.fj-side a.on, .fj-side a:hover { background: #fff; color: var(--charcoal); }
+.fj-side a.on i, .fj-side a:hover i { opacity: 1; transform: none; }
+.fj-side .fj-sale { color: #a4493d !important; margin-top: 6px; }
+.fj-side .fj-all { font-weight: 600; font-size: 13px; letter-spacing: .04em; margin-top: auto; }
+.fj-main { display: grid; grid-template-columns: 1fr 1.15fr .95fr .9fr 1.2fr; gap: 30px; padding: 26px max(24px, calc((100vw - 1240px) / 2)) 24px 36px; }
+.fj-metals { display: grid; gap: 4px; }
+.fj-metals a { display: flex; align-items: center; gap: 10px; font-size: 14px; padding: 5px 0; }
+.fj-metals .sw { width: 22px; height: 22px; transition: transform .2s; }
+.fj-metals a:hover .sw { transform: scale(1.15); }
+.gem.sapphire { background: radial-gradient(circle at 35% 30%, #fff 0 14%, #8fb0e8 40%, #3d5fa8 100%); }
+.fj-preview { display: flex; flex-direction: column; gap: 4px; }
+.fj-pimg { overflow: hidden; border-radius: 4px; margin-bottom: 8px; }
+.fj-pimg img { width: 100%; aspect-ratio: 13/10; object-fit: cover; display: block; animation: fjIn .45s ease; transition: transform .6s; }
+.fj-preview:hover img { transform: scale(1.05); }
+@keyframes fjIn { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
+.fj-preview b { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; }
+.fj-preview small { color: var(--muted); font-size: 13px; line-height: 1.45; }
+.fj-preview u { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; font-weight: 600; text-underline-offset: 4px; margin-top: 4px; }
+@media (max-width: 1280px) {
+  .fj-wrap { grid-template-columns: 230px 1fr; }
+  .fj-main { grid-template-columns: repeat(4, 1fr); }
+  .fj-preview { display: none; }
+}
+/* Fix: sidebar keeps a fixed 240px content width at any screen size */
+.mega-fj { --gut: max(24px, calc((100vw - 1240px) / 2)); }
+.fj-wrap { grid-template-columns: calc(var(--gut) + 240px) 1fr; }
+.fj-side { padding-left: var(--gut); padding-right: 24px; }
+.fj-main { padding-right: var(--gut); }
+.fj-side a { white-space: nowrap; }
+.fj-side h5 { white-space: nowrap; }
+@media (max-width: 1280px) { .fj-wrap { grid-template-columns: calc(var(--gut) + 210px) 1fr; } }

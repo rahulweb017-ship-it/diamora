@@ -84,7 +84,7 @@ function Dashboard() {
         <div key={o.id} className="acct-order">
           <div className="ao-head"><b>{o.id}</b><span className="muted">{new Date(o.createdAt).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' })}</span><span className={`ao-status s-${o.status}`}>{STATUS[o.status] || o.status}</span><b className="ao-total">{aud(o.total)}</b></div>
           {o.items.map((l, i) => (
-            <div key={i} className="ao-line"><img src={img(l.image, 120, 120)} alt="" /><span>{l.name}<small>{l.stone ? `${l.stone === 'lab' ? 'Lab-created' : 'Natural'} · ` : ''}{l.metal} gold · {l.purity}{l.size ? ` · Size ${l.size}` : ''}</small></span></div>
+            <div key={i} className="ao-line"><img src={img(l.image, 120, 120)} alt="" /><span>{l.name}<small>{l.stone ? `${l.stone === 'lab' ? 'Lab Grown' : 'Natural'} · ` : ''}{l.metal} gold · {l.purity}{l.size ? ` · Size ${l.size}` : ''}</small></span></div>
           ))}
           {o.tracking && <p className="small">Tracking: <b>{o.tracking}</b></p>}
         </div>

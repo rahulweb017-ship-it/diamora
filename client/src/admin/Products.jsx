@@ -64,10 +64,10 @@ function Editor({ initial, onClose, onSaved }) {
           <h4>Stone type</h4>
           {p.origin === 'none' ? <p className="ad-muted small">No diamond — stone options don’t apply. <button type="button" className="ad-link" onClick={() => setP({ ...p, origin: 'lab' })}>Add a diamond</button></p> : (
             <>
-              <label className="check-ad"><input type="checkbox" checked={!!p.stoneChoice} onChange={(e) => setP({ ...p, stoneChoice: e.target.checked, priceLab: p.priceLab || p.price, priceNatural: p.priceNatural || p.price })} /> Let customers choose <b>Lab-created</b> or <b>Natural</b> on the product page</label>
+              <label className="check-ad"><input type="checkbox" checked={!!p.stoneChoice} onChange={(e) => setP({ ...p, stoneChoice: e.target.checked, priceLab: p.priceLab || p.price, priceNatural: p.priceNatural || p.price })} /> Let customers choose <b>Lab Grown</b> or <b>Natural</b> on the product page</label>
               <div className="ed-grid three">
-                <Field label={p.stoneChoice ? 'Shown by default' : 'Stone type'}><select value={p.origin} onChange={set('origin')}><option value="lab">Lab-created</option><option value="natural">Natural</option><option value="none">No diamond</option></select></Field>
-                {p.stoneChoice && <Field label="Lab-created price (AUD)"><input type="number" min="1" required value={p.priceLab} onChange={set('priceLab')} /></Field>}
+                <Field label={p.stoneChoice ? 'Shown by default' : 'Stone type'}><select value={p.origin} onChange={set('origin')}><option value="lab">Lab Grown</option><option value="natural">Natural</option><option value="none">No diamond</option></select></Field>
+                {p.stoneChoice && <Field label="Lab Grown price (AUD)"><input type="number" min="1" required value={p.priceLab} onChange={set('priceLab')} /></Field>}
                 {p.stoneChoice && <Field label="Natural price (AUD)" hint={p.priceLab && p.priceNatural ? `${(p.priceNatural / p.priceLab).toFixed(1)}× lab price` : ''}><input type="number" min="1" required value={p.priceNatural} onChange={set('priceNatural')} /></Field>}
               </div>
             </>

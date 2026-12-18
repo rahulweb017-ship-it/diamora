@@ -67,7 +67,7 @@ function Editor({ promo, products, onClose, onSaved }) {
               </div>
             </>
           )}
-          <label className="fld"><span>Stone type</span><select value={f.stone} onChange={set('stone')}><option value="any">Lab-created and natural</option><option value="lab">Lab-created only</option><option value="natural">Natural only</option></select></label>
+          <label className="fld"><span>Stone type</span><select value={f.stone} onChange={set('stone')}><option value="any">Lab Grown and Natural</option><option value="lab">Lab Grown only</option><option value="natural">Natural only</option></select></label>
 
           <h4>Schedule</h4>
           <div className="ed-grid">
@@ -124,7 +124,7 @@ export default function Promotions() {
               return (
                 <tr key={x.id} className="clickable" onClick={() => setEdit(x)}>
                   <td><b>{x.name}</b>{x.badge && <span className="badge red sm">{x.badge}</span>}{x.banner && <small className="block ad-muted">Top bar: “{x.banner}”</small>}</td>
-                  <td>{offText(x)}{x.stone !== 'any' && <small className="block ad-muted">{x.stone === 'lab' ? 'Lab-created only' : 'Natural only'}</small>}</td>
+                  <td>{offText(x)}{x.stone !== 'any' && <small className="block ad-muted">{x.stone === 'lab' ? 'Lab Grown only' : 'Natural only'}</small>}</td>
                   <td className="ad-muted">{scopeText(x, products)}</td>
                   <td className="ad-muted">{x.start ? fmtDate(x.start) : 'Now'} → {x.end ? fmtDate(x.end) : 'No end'}</td>
                   <td><span className={`badge ${col}`}>{st}</span></td>

@@ -28,7 +28,7 @@ app.get('/api/products', (req, res) => {
   const [pMin, pMax] = String(price || '').split('-').map((n) => (n === '' || n === undefined ? null : Number(n)));
   const styleKey = (s) => String(s || '').toLowerCase().replace(/['’]/g, '').replace(/\s+/g, '-');
   const terms = (q || '').toLowerCase().split(/\s+/).filter(Boolean);
-  const hay = (p) => `${p.name} ${p.category} ${p.shape} ${p.style} ${p.origin === 'lab' ? 'lab-grown lab' : p.origin} ${p.metal} gold diamond ring`.toLowerCase();
+  const hay = (p) => `${p.name} ${p.category} ${p.shape} ${p.style} ${p.origin === 'lab' ? 'lab grown lab-grown labgrown lab-created lab' : p.origin} ${p.metal} gold diamond ring`.toLowerCase();
   let list = db().products.filter(
     (p) =>
       p.status === 'active' &&

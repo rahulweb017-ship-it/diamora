@@ -31,7 +31,7 @@ const seedSlides = () => [
   { id: 's2', enabled: true, image: U('1613945407943-59cd755fd69e'), video: '', eyebrow: 'The Gift Edit', title: 'Give something brilliant this Christmas.', text: 'Order by 20 December for insured express delivery before Christmas.', cta1: { label: 'Shop Gifts', link: '/shop/earrings' }, cta2: { label: 'Book a consultation', link: '/#consult' } },
   { id: 's3', enabled: true, image: U('1529634806980-85c3dd6d34ac'), video: 'https://videos.pexels.com/video-files/8246471/8246471-hd_1920_1080_25fps.mp4', eyebrow: 'Design Your Own', title: 'A ring that is entirely yours.', text: 'Work one-on-one with our designers — from diamond to CAD to your finger.', cta1: { label: 'Start designing', link: '/#consult' }, cta2: { label: 'Browse settings', link: '/shop/engagement' } },
 ];
-// Diamond pieces can be bought as lab-created or natural. Natural is priced from the lab price
+// Diamond pieces can be bought as lab grown or natural. Natural is priced from the lab price
 // (illustrative ~2.4x for the sample; the client sets real prices per product in admin).
 const r10 = (n) => Math.round(n / 10) * 10;
 function withStones(p) {
@@ -43,7 +43,7 @@ function withStones(p) {
 const day = 86400000;
 const seedPromotions = () => [
   { id: 'pr1', name: 'Summer Sale', type: 'percent', value: 15, scope: 'category', categories: ['earrings', 'necklaces'], products: [], stone: 'any', start: new Date(Date.now() - 3 * day).toISOString(), end: new Date(Date.now() + 14 * day).toISOString(), active: true, badge: 'Summer Sale −15%', banner: 'Summer Sale — 15% off earrings & necklaces' },
-  { id: 'pr2', name: 'Lab-grown engagement week', type: 'fixed', value: 250, scope: 'category', categories: ['engagement'], products: [], stone: 'lab', start: new Date(Date.now() + 20 * day).toISOString(), end: new Date(Date.now() + 27 * day).toISOString(), active: true, badge: '$250 off', banner: '$250 off lab-grown engagement rings this week' },
+  { id: 'pr2', name: 'Lab Grown engagement week', type: 'fixed', value: 250, scope: 'category', categories: ['engagement'], products: [], stone: 'lab', start: new Date(Date.now() + 20 * day).toISOString(), end: new Date(Date.now() + 27 * day).toISOString(), active: true, badge: '$250 off', banner: '$250 off lab grown engagement rings this week' },
 ];
 const seedUsers = () => [
   { id: 'u1', name: 'Store Owner', email: 'owner@diamora.com.au', role: 'owner', permissions: ROLES.owner[1], active: true, password: hashPassword(process.env.ADMIN_PASSWORD || 'diamora-admin'), lastLogin: null },

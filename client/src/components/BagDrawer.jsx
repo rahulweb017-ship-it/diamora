@@ -36,7 +36,7 @@ export default function BagDrawer() {
                   <img src={img(x.image, 160, 160)} alt="" />
                   <div>
                     <Link to={`/product/${x.slug}`} onClick={() => setBagOpen(false)} className="bag-name">{x.name}</Link>
-                    <small>{x.stone ? `${x.stone === 'lab' ? 'Lab-created' : 'Natural'} · ` : ''}{METAL[x.metal]} · {x.purity}{x.size ? ` · Size ${x.size}` : ''}</small>
+                    <small>{x.stone ? `${x.stone === 'lab' ? 'Lab Grown' : 'Natural'} · ` : ''}{METAL[x.metal]} · {x.purity}{x.size ? ` · Size ${x.size}` : ''}</small>
                     <div className="qty">
                       <button onClick={() => setQty(x.key, x.qty - 1)} aria-label="Decrease quantity">−</button>
                       <span>{x.qty}</span>

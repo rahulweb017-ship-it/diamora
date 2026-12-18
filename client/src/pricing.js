@@ -1,6 +1,6 @@
 // Mirrors server/pricing.js for display. The server re-prices every order at checkout.
 export const PURITY_ADD = { '9K': -300, '14K': 0, '18K': 450 };
-export const STONE_NAME = { lab: 'Lab-created', natural: 'Natural' };
+export const STONE_NAME = { lab: 'Lab Grown', natural: 'Natural' };
 export const stoneOptions = (p) => (p.stoneChoice ? ['lab', 'natural'] : p.origin === 'none' ? [] : [p.origin]);
 export const basePrice = (p, stone) => (!p.stoneChoice ? p.price : stone === 'natural' ? p.priceNatural : p.priceLab);
 const applies = (x, stone) => !x.stone || x.stone === 'any' || x.stone === stone;

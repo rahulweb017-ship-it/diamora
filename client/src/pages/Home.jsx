@@ -34,7 +34,7 @@ function Consult() {
         <p className="eyebrow">Design Your Own</p>
         <h2>Create a ring that's entirely yours</h2>
         <ol className="steps">
-          <li><b>01</b><span><strong>Choose a diamond</strong>Lab-grown or natural, certified where applicable.</span></li>
+          <li><b>01</b><span><strong>Choose a diamond</strong>Lab Grown or Natural, certified where applicable.</span></li>
           <li><b>02</b><span><strong>Pick a setting & metal</strong>9K, 14K or 18K yellow, white or rose gold.</span></li>
           <li><b>03</b><span><strong>Approve your CAD</strong>See it before we craft it, in Australian sizing.</span></li>
         </ol>
@@ -129,7 +129,7 @@ export default function Home() {
           <img src={img(IMG.looseShapes, 900, 700)} alt="Loose diamonds" loading="lazy" />
           <div className="edit-over">
             <p className="eyebrow">Diamond Education</p>
-            <h3>Lab-grown or natural?</h3>
+            <h3>Lab Grown or Natural?</h3>
             <p>Both are real diamonds — chemically, physically and optically identical. We disclose origin clearly on every piece.</p>
             <Link className="btn btn-light" to="/education#lab-vs-natural">Compare the difference</Link>
           </div>

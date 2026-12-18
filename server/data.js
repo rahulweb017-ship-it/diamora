@@ -48,7 +48,7 @@ export const products = [
     sku: `DIA-ER-${String(i + 1).padStart(4, '0')}`,
     image: U(img),
     gallery: [U(img), HAND, BOX],
-    description: `A ${carat.toFixed(2)}ct ${shape} centre diamond — lab-created or natural, your choice — in a refined ${style.toLowerCase()} setting, handcrafted with care.`,
+    description: `A ${carat.toFixed(2)}ct ${shape} centre diamond — lab grown or natural, your choice — in a refined ${style.toLowerCase()} setting, handcrafted with care.`,
   })),
   ...other.map(([name, category, shape, carat, origin, price, stock, img, metal, style], i) => ({
     name, category, shape, carat, origin, price, stock, metal,
@@ -57,7 +57,7 @@ export const products = [
     sku: `DIA-FJ-${String(i + 1).padStart(4, '0')}`,
     image: U(img),
     gallery: [U(img)],
-    description: `${name.replace('The ', '')} — timeless DIAMORA fine jewellery${carat ? ` with ${carat.toFixed(2)}ct total ${origin === 'lab' ? 'lab-grown' : 'natural'} diamonds` : ''}, crafted in solid gold.`,
+    description: `${name.replace('The ', '')} — timeless DIAMORA fine jewellery${carat ? ` with ${carat.toFixed(2)}ct total ${origin === 'lab' ? 'lab grown' : 'natural'} diamonds` : ''}, crafted in solid gold.`,
   })),
 ].map((p, i) => ({
   ...p,

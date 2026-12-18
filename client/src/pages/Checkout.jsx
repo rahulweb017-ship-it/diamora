@@ -131,7 +131,7 @@ export default function Checkout() {
             {bag.map((x) => (
               <li key={x.key}>
                 <span className="thumb-q"><img src={img(x.image, 120, 120)} alt="" /><i>{x.qty}</i></span>
-                <span><strong>{x.name}</strong><small>{x.stone ? `${x.stone === 'lab' ? 'Lab-created' : 'Natural'} · ` : ''}{METAL[x.metal]} · {x.purity}{x.size ? ` · Size ${x.size}` : ''}</small></span>
+                <span><strong>{x.name}</strong><small>{x.stone ? `${x.stone === 'lab' ? 'Lab Grown' : 'Natural'} · ` : ''}{METAL[x.metal]} · {x.purity}{x.size ? ` · Size ${x.size}` : ''}</small></span>
                 <b>{aud(priceOf(x) * x.qty)}{x.was > priceOf(x) && <s className="was">{aud(x.was * x.qty)}</s>}</b>
               </li>
             ))}

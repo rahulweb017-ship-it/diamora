@@ -31,7 +31,7 @@ export const ARTICLES = [
     sections: [
       { h: 'There is no rule', p: ['The famous salary guideline started as an advertising campaign, not advice. The right budget is the one you can spend comfortably without stress — many Australian couples spend between $2,000 and $6,000.'] },
       { h: 'Where your money goes', p: ['The centre diamond is usually 60–80% of the price. Its cut, colour, clarity and carat all affect cost, and carat has the steepest curve: prices jump at 0.50ct, 1.00ct and 1.50ct.'],
-        tips: ['Choose 0.90ct instead of 1.00ct — the difference is invisible, the saving is not', 'Prioritise cut grade; it drives sparkle more than anything else', 'G–H colour looks white once set', 'Lab-created diamonds cost much less for the same size'] },
+        tips: ['Choose 0.90ct instead of 1.00ct — the difference is invisible, the saving is not', 'Prioritise cut grade; it drives sparkle more than anything else', 'G–H colour looks white once set', 'Lab Grown diamonds cost much less for the same size'] },
       { h: 'Spreading the cost', p: ['Afterpay lets you pay in four interest-free instalments. For larger pieces, talk to us about a lay-by arrangement.'], cta: ['Shop under $2,500', '/shop/engagement?price=0-2500'] },
     ] },
 
@@ -74,13 +74,13 @@ export const ARTICLES = [
       { h: 'Looking after claws', p: ['Claws wear down over years of everyday wear. Bring your ring in once a year — we’ll check every claw for free as part of our lifetime warranty, subject to terms.'] },
     ] },
 
-  { slug: 'lab-created-vs-natural-diamonds', cat: 'Diamonds', date: '2026-09-18', mins: 6, img: P.shapes, featured: true,
-    title: 'Lab-Created vs Natural Diamonds, Explained',
+  { slug: 'lab-grown-vs-natural-diamonds', cat: 'Diamonds', date: '2026-09-18', mins: 6, img: P.shapes, featured: true,
+    title: 'Lab Grown vs Natural Diamonds, Explained',
     excerpt: 'Both are real diamonds. Here’s what’s actually different — origin, price and value over time.',
     sections: [
-      { h: 'Are lab diamonds real?', p: ['Yes. A lab-created diamond is pure carbon with the same crystal structure, hardness and sparkle as a natural one. Even experts need specialist equipment to tell them apart.'] },
-      { h: 'How they differ', list: [['Origin', 'Natural: formed underground over billions of years. Lab: grown in weeks.'], ['Price', 'Lab-created usually costs 50–70% less for the same specs.'], ['Rarity', 'Natural diamonds are finite; lab diamonds are not.'], ['Resale', 'Natural diamonds generally hold value better.']] },
-      { h: 'How to choose', p: ['If size and sparkle for your budget matter most, lab-created makes sense. If rarity and heritage matter, choose natural. Every DIAMORA stone is clearly labelled, and both are covered by our buyback, subject to terms.'], cta: ['Compare side by side', '/education#lab-vs-natural'] },
+      { h: 'Are lab diamonds real?', p: ['Yes. A lab grown diamond is pure carbon with the same crystal structure, hardness and sparkle as a natural one. Even experts need specialist equipment to tell them apart.'] },
+      { h: 'How they differ', list: [['Origin', 'Natural: formed underground over billions of years. Lab: grown in weeks.'], ['Price', 'Lab Grown usually costs 50–70% less for the same specs.'], ['Rarity', 'Natural diamonds are finite; lab diamonds are not.'], ['Resale', 'Natural diamonds generally hold value better.']] },
+      { h: 'How to choose', p: ['If size and sparkle for your budget matter most, lab grown makes sense. If rarity and heritage matter, choose natural. Every DIAMORA stone is clearly labelled, and both are covered by our buyback, subject to terms.'], cta: ['Compare side by side', '/education#lab-vs-natural'] },
     ] },
 
   { slug: 'diamond-shapes-for-your-hand', cat: 'Diamonds', date: '2026-09-02', mins: 5, img: P.marquise,

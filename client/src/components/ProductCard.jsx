@@ -5,7 +5,7 @@ import { STONE_NAME } from '../pricing.js';
 
 export const aud = (n) => n.toLocaleString('en-AU', { style: 'currency', currency: 'AUD', maximumFractionDigits: 0 });
 
-const originLabel = (p) => (p.stoneChoice ? 'Lab-created or natural' : p.origin === 'none' ? 'Solid gold' : STONE_NAME[p.origin]);
+const originLabel = (p) => (p.stoneChoice ? 'Lab Grown or Natural' : p.origin === 'none' ? 'Solid gold' : STONE_NAME[p.origin]);
 
 export default function ProductCard({ p }) {
   const { isWished, toggleWish } = useStore();

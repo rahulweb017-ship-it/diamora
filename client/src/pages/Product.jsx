@@ -80,7 +80,7 @@ export default function Product() {
         <div className="buy">
           <p className="eyebrow">{p.sku}</p>
           <h1 className="page-title">{p.name}</h1>
-          <p className="muted">{p.carat ? `${p.carat.toFixed(2)}ct ${p.shape} ${stone === 'lab' ? 'lab-created' : 'natural'} diamond · ` : ''}{METAL_NAME[metal]}</p>
+          <p className="muted">{p.carat ? `${p.carat.toFixed(2)}ct ${p.shape} ${stone === 'lab' ? 'lab grown' : 'natural'} diamond · ` : ''}{METAL_NAME[metal]}</p>
           <div className="price">{aud(price)}{promo && <s className="was">{aud(was)}</s>} <small>incl. GST</small></div>
           {promo && <p className="promo-line"><span className="sale-tag">{promo.badge || promo.name}</span>{promo.name}{left !== null && left <= 30 && ` · ends in ${left} day${left === 1 ? '' : 's'}`}</p>}
           <p className="afterpay">or 4 interest-free payments of {aud(price / 4)} with Afterpay</p>

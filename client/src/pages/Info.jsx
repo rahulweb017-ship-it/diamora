@@ -32,7 +32,7 @@ export function About() {
       <section className="container info-split">
         <div>
           <h2>Our story</h2>
-          <p>DIAMORA began with a simple frustration: buying a diamond felt harder than it should. Prices were hard to compare, the difference between lab-created and natural diamonds was rarely explained plainly, and the promise ended at the counter.</p>
+          <p>DIAMORA began with a simple frustration: buying a diamond felt harder than it should. Prices were hard to compare, the difference between lab grown and natural diamonds was rarely explained plainly, and the promise ended at the counter.</p>
           <p>So we built the jeweller we wanted to buy from. Every piece is designed in Australia and handcrafted in solid gold. Every centre diamond comes with an independent grading report. And every price you see is in Australian dollars, GST included — no surprises at checkout.</p>
         </div>
         <img src={img(IMG.couple, 900, 760)} alt="Couple wearing DIAMORA rings" loading="lazy" />
@@ -40,7 +40,7 @@ export function About() {
       <section className="info-band">
         <div className="container info-values">
           <div><span className="num">01</span><h3>Certified, not just claimed</h3><p>Centre diamonds are independently graded for cut, colour, clarity and carat, with the report number on every listing.</p></div>
-          <div><span className="num">02</span><h3>Lab-created or natural — your call</h3><p>Both are real diamonds. We price them side by side so you can choose on what matters to you, not on sales pressure.</p></div>
+          <div><span className="num">02</span><h3>Lab Grown or Natural — your call</h3><p>Both are real diamonds. We price them side by side so you can choose on what matters to you, not on sales pressure.</p></div>
           <div><span className="num">03</span><h3>A promise for life</h3><p>Lifetime warranty, 30-day returns and a lifetime buyback &amp; exchange estimate — in addition to your rights under the Australian Consumer Law.</p></div>
         </div>
       </section>
@@ -97,9 +97,9 @@ export function Contact() {
 /* ------------------------------ FAQ ------------------------------ */
 const FAQ = [
   ['Diamonds', [
-    ['What is the difference between lab-created and natural diamonds?', <>Both are real diamonds with the same chemistry, hardness and sparkle. Natural diamonds formed in the earth over billions of years; lab-created diamonds are grown in a controlled environment over weeks. Lab-created diamonds cost significantly less for the same size and quality. <Link to="/education" className="link">Read our guide</Link>.</>],
+    ['What is the difference between lab grown and natural diamonds?', <>Both are real diamonds with the same chemistry, hardness and sparkle. Natural diamonds formed in the earth over billions of years; lab grown diamonds are grown in a controlled environment over weeks. Lab Grown diamonds cost significantly less for the same size and quality. <Link to="/education" className="link">Read our guide</Link>.</>],
     ['Are your diamonds certified?', 'Yes. Centre diamonds come with an independent grading report (for example IGI or GIA). The report details cut, colour, clarity and carat, and its number is laser-inscribed on the diamond’s girdle where applicable.'],
-    ['Can I choose a different diamond for a setting?', 'Most settings can be made with a lab-created or natural diamond, and many with a different shape or carat weight. Choose the stone type on the product page, or book a consultation for a custom combination.'],
+    ['Can I choose a different diamond for a setting?', 'Most settings can be made with a lab grown or natural diamond, and many with a different shape or carat weight. Choose the stone type on the product page, or book a consultation for a custom combination.'],
   ]],
   ['Orders & delivery', [
     ['How long does delivery take?', 'Ready-to-ship pieces dispatch in 1–2 business days. Made-to-order pieces take 3–4 weeks to handcraft. Every order ships with free insured, signature-required express delivery within Australia.'],
@@ -159,9 +159,9 @@ export function Education() {
       </section>
       <section className="info-band" id="lab-vs-natural">
         <div className="container">
-          <h2 className="center">Lab-created vs natural</h2>
+          <h2 className="center">Lab Grown vs Natural</h2>
           <table className="edu-table">
-            <thead><tr><th></th><th>Lab-created</th><th>Natural</th></tr></thead>
+            <thead><tr><th></th><th>Lab Grown</th><th>Natural</th></tr></thead>
             <tbody>
               <tr><td>Is it a real diamond?</td><td>Yes — identical chemically, physically and optically</td><td>Yes</td></tr>
               <tr><td>Origin</td><td>Grown in a controlled environment over weeks</td><td>Formed in the earth over billions of years</td></tr>
@@ -249,7 +249,7 @@ export function TrackOrder() {
               <ol className="track-steps">{STEPS.map(([k, l], i) => <li key={k} className={i <= at ? 'done' : ''}><span />{l}</li>)}</ol>
             )}
             {o.tracking && <p>Courier tracking number: <b>{o.tracking}</b></p>}
-            <ul className="track-items">{o.items.map((l, i) => <li key={i}>{l.name}<small>{l.stone ? `${l.stone === 'lab' ? 'Lab-created' : 'Natural'} · ` : ''}{l.metal} gold · {l.purity}{l.size ? ` · Size ${l.size}` : ''}</small></li>)}</ul>
+            <ul className="track-items">{o.items.map((l, i) => <li key={i}>{l.name}<small>{l.stone ? `${l.stone === 'lab' ? 'Lab Grown' : 'Natural'} · ` : ''}{l.metal} gold · {l.purity}{l.size ? ` · Size ${l.size}` : ''}</small></li>)}</ul>
           </div>
         )}
         <p className="muted small center">Have an account? <Link to="/account" className="link">Sign in</Link> to see all your orders.</p>

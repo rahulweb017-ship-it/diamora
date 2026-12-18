@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { img } from '../images.js';
 import { aud } from './ProductCard.jsx';
 
-const POPULAR = ['Oval engagement ring', 'Lab-grown', 'Diamond studs', 'Rose gold', 'Tennis bracelet'];
+const POPULAR = ['Oval engagement ring', 'Lab Grown', 'Diamond studs', 'Rose gold', 'Tennis bracelet'];
 
 export default function SearchBox({ autoFocus = false, onDone }) {
   const [q, setQ] = useState('');

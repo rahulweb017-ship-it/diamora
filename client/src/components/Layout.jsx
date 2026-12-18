@@ -23,7 +23,7 @@ const MENU = [
     // `cols` is also used by the mobile menu
     cols: [
       { title: 'Style', links: ENG_STYLES.map(([k, l]) => [l, `${ENG}?style=${k}`]) },
-      { title: 'Stone', links: [['Lab-created diamond', `${ENG}?origin=lab`], ['Natural diamond', `${ENG}?origin=natural`]] },
+      { title: 'Stone', links: [['Lab Grown Diamonds', `${ENG}?origin=lab`], ['Natural Diamonds', `${ENG}?origin=natural`]] },
       { title: 'Shape', shapes: true },
       { title: 'Metal', links: ENG_METALS.map(([k, l]) => [l, `${ENG}?metal=${k}`]) },
       { title: 'Price', links: ENG_PRICES.map(([k, l]) => [l, `${ENG}?price=${k}`]) },
@@ -42,9 +42,9 @@ const MENU = [
   {
     label: 'Diamonds', to: ENG, rich: 'diamonds',
     cols: [
-      { title: 'Shop Diamonds', links: [['Lab-grown diamonds', `${ENG}?origin=lab`], ['Natural diamonds', `${ENG}?origin=natural`], ['Certified (IGI / GIA)', ENG]] },
+      { title: 'Shop Diamonds', links: [['Lab Grown Diamonds', `${ENG}?origin=lab`], ['Natural Diamonds', `${ENG}?origin=natural`], ['Certified (IGI / GIA)', ENG]] },
       { title: 'Shop by Shape', shapes: true },
-      { title: 'Diamond Education', links: [['The 4Cs explained', '/education'], ['Lab-created vs natural', '/education#lab-vs-natural'], ['Diamond FAQs', '/faq']] },
+      { title: 'Diamond Education', links: [['The 4Cs explained', '/education'], ['Lab Grown vs Natural', '/education#lab-vs-natural'], ['Diamond FAQs', '/faq']] },
     ],
     feature: { img: IMG.loose, title: 'Know your diamond', text: 'Every centre stone graded and clearly disclosed.', to: ENG },
   },
@@ -93,7 +93,7 @@ function EngagementPanel({ onNav, best }) {
           <div className="eng-col">
             <h5>Stone</h5>
             <Link to={`${ENG}?origin=lab`} onClick={onNav} className="eng-stone">
-              <i className="gem lab" /><span><b>Lab-created</b><small>Same sparkle, kinder price</small></span>
+              <i className="gem lab" /><span><b>Lab Grown</b><small>Same sparkle, kinder price</small></span>
             </Link>
             <Link to={`${ENG}?origin=natural`} onClick={onNav} className="eng-stone">
               <i className="gem natural" /><span><b>Natural</b><small>Formed over a billion years</small></span>
@@ -216,8 +216,8 @@ function DiamondsPanel({ onNav }) {
   return (
     <div className="mega mega-eng"><div className="container"><div className="eng-grid g-dia">
       <div className="eng-col"><h5>Diamond type</h5>
-        <Link to={`${ENG}?origin=lab`} onClick={onNav} className="eng-stone"><i className="gem lab" /><span><b>Lab-created diamonds</b><small>Same sparkle, kinder price</small></span></Link>
-        <Link to={`${ENG}?origin=natural`} onClick={onNav} className="eng-stone"><i className="gem natural" /><span><b>Natural diamonds</b><small>Formed over a billion years</small></span></Link>
+        <Link to={`${ENG}?origin=lab`} onClick={onNav} className="eng-stone"><i className="gem lab" /><span><b>Lab Grown Diamonds</b><small>Same sparkle, kinder price</small></span></Link>
+        <Link to={`${ENG}?origin=natural`} onClick={onNav} className="eng-stone"><i className="gem natural" /><span><b>Natural Diamonds</b><small>Formed over a billion years</small></span></Link>
         <h5 className="mt">Certified by</h5>
         <div className="eng-badges"><span>IGI</span><span>GIA</span></div>
         <small className="eng-note">Every centre stone graded and disclosed</small>
@@ -226,7 +226,7 @@ function DiamondsPanel({ onNav }) {
         <div className="eng-shapes">{SHAPE_LIST.map((k) => <Link key={k} to={`${ENG}?shape=${k}`} onClick={onNav}><ShapeIcon shape={k} size={30} /><span>{k}</span></Link>)}</div>
       </div>
       <div className="eng-col"><h5>Learn</h5>
-        {[['The 4Cs explained', '/education'], ['Lab vs natural', '/guides/engagement-rings/lab-created-vs-natural-diamonds'], ['Best shape for your hand', '/guides/engagement-rings/diamond-shapes-for-your-hand'], ['Diamond FAQs', '/faq']].map(([l, to]) => <Link key={to} to={to} onClick={onNav} className="eng-price">{l}</Link>)}
+        {[['The 4Cs explained', '/education'], ['Lab vs natural', '/guides/engagement-rings/lab-grown-vs-natural-diamonds'], ['Best shape for your hand', '/guides/engagement-rings/diamond-shapes-for-your-hand'], ['Diamond FAQs', '/faq']].map(([l, to]) => <Link key={to} to={to} onClick={onNav} className="eng-price">{l}</Link>)}
       </div>
       <Cards onNav={onNav} cards={[[IMG.looseShapes, 'Graded & certified', 'Shop Diamonds', ENG], [IMG.loose, 'Explained', 'Lab vs Natural', '/education#lab-vs-natural'], [IMG.heroRing, 'Buying guide', 'The 4Cs', '/education']]} />
     </div></div>
@@ -234,23 +234,57 @@ function DiamondsPanel({ onNav }) {
   );
 }
 
+// Fine Jewellery: category sidebar whose hover changes the preview card, plus type, stone, metal and featured columns.
+const FJ_SIDE = [
+  ['Earrings', '/shop/earrings', IMG.cat.Earrings, 'Studs, drops and hoops that catch the light.'],
+  ['Necklaces & Pendants', '/shop/necklaces', IMG.cat.Necklaces, 'Solitaire pendants and modern bar necklaces.'],
+  ['Bracelets', '/shop/bracelets', IMG.cat.Bracelets, 'Classic tennis bracelets in solid gold.'],
+  ['Tennis Bracelets', '/shop/bracelets?style=tennis', IMG.necklaceModel, 'A continuous line of diamonds — our icon.'],
+  ['Ready to Ship', '/shop/earrings?stock=ready', IMG.gift, 'In stock in Australia, dispatched in 1–2 days.'],
+];
+const FJ_TYPES = [['Diamond studs', '/shop/earrings?style=studs'], ['Drop earrings', '/shop/earrings?style=drops'], ['Hoops', '/shop/earrings?style=hoops'], ['Pendants', '/shop/necklaces?style=pendant'], ['Bar necklaces', '/shop/necklaces?style=bar'], ['Tennis bracelets', '/shop/bracelets?style=tennis']];
+const FJ_FEATURED = [['Gifts under $1,500', '/shop/earrings?price=0-1500'], ['Bestsellers', '/shop/bracelets'], ['Diamond education', '/education'], ['Jewellery care', '/guides/engagement-rings/clean-your-engagement-ring'], ['Gift guide', '/guides/engagement-rings']];
+
 function JewelleryPanel({ onNav }) {
+  const [on, setOn] = useState(0);
+  const [label, to, image, text] = FJ_SIDE[on];
   return (
-    <div className="mega mega-eng"><div className="container"><div className="eng-grid g-fj">
-      {FJ_CATS.map(([c, to, subs]) => (
-        <div key={c} className="eng-col">
-          <Link to={to} onClick={onNav} className="fj-head"><img src={img(IMG.cat[c], 300, 200)} alt="" loading="lazy" /><b>{c}</b></Link>
-          {subs.map(([l, k]) => <Link key={k} to={`${to}?style=${k}`} onClick={onNav} className="eng-price">{l}</Link>)}
-          <Link to={to} onClick={onNav} className="eng-mini">Shop all {c.toLowerCase()} →</Link>
+    <div className="mega mega-eng mega-fj">
+      <div className="fj-wrap">
+        <aside className="fj-side">
+          <h5>Explore Jewellery</h5>
+          {FJ_SIDE.map(([l, t], i) => (
+            <Link key={l} to={t} onClick={onNav} onMouseEnter={() => setOn(i)} className={i === on ? 'on' : ''}>{l}<i>→</i></Link>
+          ))}
+          <Link to="/shop/sale" onClick={onNav} className="fj-sale">Sale Jewellery</Link>
+          <Link to="/shop/earrings" onClick={onNav} className="fj-all">Shop all jewellery →</Link>
+        </aside>
+        <div className="fj-main">
+          <div className="eng-col"><h5>Shop by Type</h5>
+            {FJ_TYPES.map(([l, t]) => <Link key={l} to={t} onClick={onNav} className="eng-price">{l}</Link>)}
+          </div>
+          <div className="eng-col"><h5>Diamonds</h5>
+            <Link to="/shop/earrings?origin=lab" onClick={onNav} className="eng-stone"><i className="gem lab" /><span><b>Lab Grown Diamonds</b><small>Brilliant and accessible</small></span></Link>
+            <Link to="/shop/earrings?origin=natural" onClick={onNav} className="eng-stone"><i className="gem natural" /><span><b>Natural Diamonds</b><small>Rare and timeless</small></span></Link>
+            <Link to="/shop/engagement?style=gemstone" onClick={onNav} className="eng-stone"><i className="gem sapphire" /><span><b>Gemstones</b><small>A splash of colour</small></span></Link>
+          </div>
+          <div className="eng-col"><h5>Metals</h5>
+            <div className="fj-metals">
+              {ENG_METALS.filter(([k]) => k !== 'mixed').map(([k, l]) => <Link key={k} to={`/shop/earrings?metal=${k}`} onClick={onNav}><i className={`sw ${k[0]}`} />{l}</Link>)}
+            </div>
+            <small className="eng-note">Solid 9K · 14K · 18K gold</small>
+          </div>
+          <div className="eng-col"><h5>Featured</h5>
+            {FJ_FEATURED.map(([l, t]) => <Link key={l} to={t} onClick={onNav} className="eng-price">{l}</Link>)}
+          </div>
+          <Link to={to} onClick={onNav} className="fj-preview">
+            <span className="fj-pimg"><img key={image} src={img(image, 520, 400)} alt="" /></span>
+            <b>{label}</b><small>{text}</small><u>Shop now</u>
+          </Link>
         </div>
-      ))}
-      <div className="eng-col"><h5>Metal</h5><Metals base="/shop/earrings" onNav={onNav} />
-        <h5 className="mt">Gifts by price</h5>
-        {[['Under $1,500', '/shop/earrings?price=0-1500'], ['$1,500 – $3,000', '/shop/necklaces?price=1500-3000'], ['$3,000 +', '/shop/bracelets?price=3000-']].map(([l, to]) => <Link key={l} to={to} onClick={onNav} className="eng-price">{l}</Link>)}
       </div>
-      <Cards onNav={onNav} cards={[[IMG.necklaceModel, 'Everyday brilliance', 'Fine Jewellery', '/shop/necklaces'], [IMG.gift, 'Ready to gift', 'Gift Ideas', '/shop/earrings?stock=ready'], [IMG.cat.Bracelets, 'Bestseller', 'Tennis Bracelet', '/shop/bracelets']]} />
-    </div></div>
-    <Bar onNav={onNav} all={['Shop all fine jewellery', '/shop/earrings']} links={[['↺ 30-day returns', '/policies/returns'], ['◇ Free insured delivery', '/policies/shipping'], ['◇ Book a consultation', '/#consult']]} /></div>
+      <Bar onNav={onNav} all={['Shop all fine jewellery', '/shop/earrings']} links={[['↺ 30-day returns', '/policies/returns'], ['◇ Free insured delivery', '/policies/shipping'], ['◇ Book a consultation', '/#consult']]} />
+    </div>
   );
 }
 
