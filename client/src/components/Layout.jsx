@@ -12,7 +12,6 @@ const MENU = [
   {
     label: 'Engagement Rings', to: ENG,
     cols: [
-      { title: 'Design Your Own', links: [['Start with a setting', ENG], ['Start with a lab-grown diamond', `${ENG}?origin=lab`], ['Start with a natural diamond', `${ENG}?origin=natural`], ['Book a design consultation', '/#consult']] },
       { title: 'Shop by Shape', shapes: true },
       { title: 'Shop by Style', links: [['Solitaire', ENG], ['Halo', ENG], ['Hidden halo', ENG], ['Trilogy', ENG], ['Cluster', ENG], ['Side accent', ENG]] },
       { title: 'Collections', links: [['Ready to ship', `${ENG}?stock=ready`], ['Bestsellers', ENG], ['Under $2,500', `${ENG}?maxPrice=2500`], ['Shop all engagement', ENG]] },
