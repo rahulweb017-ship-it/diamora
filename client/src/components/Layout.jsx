@@ -8,7 +8,7 @@ import { ShapeIcon, StyleIcon } from './Icons.jsx';
 import { IMG } from '../images.js';
 
 const ENG = '/shop/engagement';
-const ENG_STYLES = [['solitaire', 'Solitaire', 'Timeless single stone'], ['halo', 'Halo', 'A frame of light'], ['hidden-halo', 'Hidden halo', 'A secret sparkle'], ['side-accent', 'Side Accent', 'Diamonds down the band'], ['trilogy', 'Trilogy', 'Past, present, future'], ['cluster', 'Cluster', 'Petals of brilliance'], ['unique', 'Unique', 'One-of-a-kind designs'], ['toi-et-moi', 'Toi et Moi', 'Two stones, one story'], ['bridal-set', 'Bridal Set', 'Ring and band, matched'], ['mens', 'Men’s', 'Bold, modern bands'], ['gemstone', 'Gemstone', 'A splash of colour']];
+export const ENG_STYLES = [['solitaire', 'Solitaire', 'Timeless single stone'], ['halo', 'Halo', 'A frame of light'], ['hidden-halo', 'Hidden halo', 'A secret sparkle'], ['side-accent', 'Side Accent', 'Diamonds down the band'], ['trilogy', 'Trilogy', 'Past, present, future'], ['cluster', 'Cluster', 'Petals of brilliance'], ['unique', 'Unique', 'One-of-a-kind designs'], ['toi-et-moi', 'Toi et Moi', 'Two stones, one story'], ['bridal-set', 'Bridal Set', 'Ring and band, matched'], ['mens', 'Men’s', 'Bold, modern bands'], ['gemstone', 'Gemstone', 'A splash of colour']];
 const ENG_METALS = [['yellow', 'Yellow gold'], ['white', 'White gold'], ['rose', 'Rose gold'], ['mixed', 'Mixed metal']];
 const WED = '/shop/wedding';
 const WED_WOMEN = [['classic', 'Classic', 'Polished and timeless'], ['pave', 'Pavé', 'Sparkle across the top'], ['eternity', 'Eternity', 'Diamonds all the way round'], ['curved', 'Curved', 'Hugs your engagement ring']];
@@ -16,7 +16,6 @@ const WED_MEN = [['mens-classic', 'Classic', 'Comfort-fit court band'], ['mens-t
 const FJ_CATS = [['Earrings', '/shop/earrings', [['Studs', 'studs'], ['Drops', 'drops'], ['Hoops', 'hoops']]], ['Necklaces', '/shop/necklaces', [['Pendants', 'pendant'], ['Bar necklaces', 'bar']]], ['Bracelets', '/shop/bracelets', [['Tennis bracelets', 'tennis']]]];
 export const ENG_PRICES = [['0-2500', 'Under $2,500'], ['2500-3500', '$2,500 – $3,500'], ['3500-5000', '$3,500 – $5,000'], ['5000-', '$5,000 +']];
 const MENU = [
-  { label: 'Home', to: '/' },
   {
     label: 'Engagement Rings', to: ENG,
     rich: true,
@@ -25,8 +24,6 @@ const MENU = [
       { title: 'Style', links: ENG_STYLES.map(([k, l]) => [l, `${ENG}?style=${k}`]) },
       { title: 'Stone', links: [['Lab Grown Diamonds', `${ENG}?origin=lab`], ['Natural Diamonds', `${ENG}?origin=natural`]] },
       { title: 'Shape', shapes: true },
-      { title: 'Metal', links: ENG_METALS.map(([k, l]) => [l, `${ENG}?metal=${k}`]) },
-      { title: 'Price', links: ENG_PRICES.map(([k, l]) => [l, `${ENG}?price=${k}`]) },
     ],
     feature: { img: IMG.hand, title: 'Ready to Ship', text: 'Real stock in Australia, dispatched in 1–2 days.', to: `${ENG}?stock=ready` },
   },
@@ -72,7 +69,6 @@ const SHAPE_LIST = ['round', 'oval', 'emerald', 'pear', 'princess', 'cushion', '
 
 // Engagement rings: a richer panel — icon columns, live price hints and editorial cards.
 function EngagementPanel({ onNav, best }) {
-  const [shape, setShape] = useState(null);
   const top = best[0];
   return (
     <div className="mega mega-eng">
@@ -81,58 +77,45 @@ function EngagementPanel({ onNav, best }) {
           <div className="eng-col">
             <h5>Style</h5>
             <div className="eng-style-grid">
-            {ENG_STYLES.map(([k, l, sub]) => (
+            {ENG_STYLES.slice(0, 6).map(([k, l, sub]) => (
               <Link key={k} to={`${ENG}?style=${k}`} onClick={onNav} className="eng-style">
                 <span className="eng-ico"><StyleIcon style={k} size={30} /></span>
                 <span><b>{l}</b><small>{sub}</small></span>
               </Link>
             ))}
             </div>
-          </div>
-
-          <div className="eng-col">
-            <h5>Stone</h5>
-            <Link to={`${ENG}?origin=lab`} onClick={onNav} className="eng-stone">
-              <i className="gem lab" /><span><b>Lab Grown</b><small>Same sparkle, kinder price</small></span>
-            </Link>
-            <Link to={`${ENG}?origin=natural`} onClick={onNav} className="eng-stone">
-              <i className="gem natural" /><span><b>Natural</b><small>Formed over a billion years</small></span>
-            </Link>
-            <Link to="/education#lab-vs-natural" onClick={onNav} className="eng-mini">Compare the two →</Link>
-
-            <h5 className="mt">Metal</h5>
-            <div className="eng-metals">
-              {ENG_METALS.map(([k, l]) => (
-                <Link key={k} to={`${ENG}?metal=${k}`} onClick={onNav} title={l}><i className={`sw ${k[0]}`} /><span>{l.split(' ')[0]}</span></Link>
-              ))}
-            </div>
-            <small className="eng-note">9K · 14K · 18K solid gold</small>
+            <Link to="/engagement-ring-styles" onClick={onNav} className="eng-more">More styles <span>+{ENG_STYLES.length - 6}</span> →</Link>
           </div>
 
           <div className="eng-col">
             <h5>Shape</h5>
-            <div className="eng-shapes" onMouseLeave={() => setShape(null)}>
-              {SHAPE_LIST.map((s) => (
-                <Link key={s} to={`${ENG}?shape=${s}`} onClick={onNav} onMouseEnter={() => setShape(s)} className={shape === s ? 'on' : ''}>
-                  <ShapeIcon shape={s} size={30} /><span>{s}</span>
+            <div className="eng-shape-tiles">
+              {SHAPE_LIST.map((sh) => (
+                <Link key={sh} to={`${ENG}?shape=${sh}`} onClick={onNav}>
+                  <ShapeIcon shape={sh} size={40} /><span>{sh}</span>
                 </Link>
               ))}
+              <Link to={ENG} onClick={onNav} className="all"><ShapeIcon shape="all" size={40} /><span>All shapes</span></Link>
             </div>
+            <Link to="/guides/engagement-rings/diamond-shapes-for-your-hand" onClick={onNav} className="eng-mini">Which shape suits you? →</Link>
           </div>
 
           <div className="eng-col">
-            <h5>Price</h5>
-            {ENG_PRICES.map(([k, l]) => <Link key={k} to={`${ENG}?price=${k}`} onClick={onNav} className="eng-price">{l}</Link>)}
-            <div className="eng-pay"><b>Afterpay available</b><small>4 interest-free payments</small></div>
+            <h5>Stone</h5>
+            <div className="eng-stone-tiles">
+              <Link to={`${ENG}?origin=lab`} onClick={onNav}>
+                <i className="gem lab" /><span><b>Lab Grown</b><small>Same sparkle, kinder price</small></span><em>→</em>
+              </Link>
+              <Link to={`${ENG}?origin=natural`} onClick={onNav}>
+                <i className="gem natural" /><span><b>Natural</b><small>Formed over a billion years</small></span><em>→</em>
+              </Link>
+            </div>
+            <Link to="/education#lab-vs-natural" onClick={onNav} className="eng-mini">Compare the two →</Link>
           </div>
 
           <div className="eng-cards">
-            <Link to={`${ENG}?stock=ready`} onClick={onNav} className="eng-card big">
-              <img src={img(IMG.hand, 600, 640)} alt="" loading="lazy" />
-              <span className="eng-card-txt"><small>Dispatched in 1–2 days</small><b>Ready to Ship</b></span>
-            </Link>
-            <Link to="/guides/engagement-rings" onClick={onNav} className="eng-card">
-              <img src={img(IMG.loose, 400, 300)} alt="" loading="lazy" />
+            <Link to="/guides/engagement-rings" onClick={onNav} className="eng-card big">
+              <img src={img(IMG.loose, 600, 640)} alt="" loading="lazy" />
               <span className="eng-card-txt"><small>Step by step</small><b>Engagement Ring Guidance</b></span>
             </Link>
             {top ? (
@@ -146,6 +129,10 @@ function EngagementPanel({ onNav, best }) {
                 <span className="eng-card-txt"><b>Design Your Own</b></span>
               </Link>
             )}
+            <Link to={`${ENG}?stock=ready`} onClick={onNav} className="eng-card">
+              <img src={img(IMG.hand, 400, 300)} alt="" loading="lazy" />
+              <span className="eng-card-txt"><small>Dispatched in 1–2 days</small><b>Ready to Ship</b></span>
+            </Link>
           </div>
         </div>
       </div>
@@ -196,19 +183,28 @@ const Metals = ({ base, onNav }) => (
 
 function WeddingPanel({ onNav }) {
   return (
-    <div className="mega mega-eng"><div className="container"><div className="eng-grid g-wed">
-      <div className="eng-col"><h5>Women’s bands</h5><Styles list={WED_WOMEN} base={WED} onNav={onNav} /></div>
-      <div className="eng-col"><h5>Men’s bands</h5><Styles list={WED_MEN} base={WED} onNav={onNav} />
-        <h5 className="mt">Metal</h5><Metals base={WED} onNav={onNav} /></div>
-      <div className="eng-col"><h5>Find your band</h5>
-        <Link to="/guides/wedding-rings/matching-band-to-engagement-ring" onClick={onNav} className="eng-stone"><i className="gem natural" /><span><b>Match my engagement ring</b><small>Bands that sit flush</small></span></Link>
-        <Link to={`${WED}?stock=ready`} onClick={onNav} className="eng-stone"><i className="gem lab" /><span><b>Ready to ship</b><small>Dispatched in 1–2 days</small></span></Link>
-        <h5 className="mt">Price</h5>
-        {[['0-1000', 'Under $1,000'], ['1000-2000', '$1,000 – $2,000'], ['2000-', '$2,000 +']].map(([k, l]) => <Link key={k} to={`${WED}?price=${k}`} onClick={onNav} className="eng-price">{l}</Link>)}
+    <div className="mega mega-eng"><div className="container"><div className="eng-grid g-eng">
+      <div className="eng-col"><h5>Women’s bands</h5>
+        <div className="eng-style-grid"><Styles list={WED_WOMEN} base={WED} onNav={onNav} /></div>
       </div>
-      <Cards onNav={onNav} cards={[[IMG.bandsRoses, 'Made to match', 'Wedding Rings', WED], [IMG.bands, 'Step by step', 'Wedding Ring Guidance', '/guides/wedding-rings'], [IMG.couple, 'Personalise', 'Engraving Ideas', '/guides/wedding-rings/engraving-ideas']]} />
+      <div className="eng-col"><h5>Men’s bands</h5>
+        <div className="eng-style-grid"><Styles list={WED_MEN} base={WED} onNav={onNav} /></div>
+        <Link to={WED} onClick={onNav} className="eng-more">All wedding rings →</Link>
+      </div>
+      <div className="eng-col"><h5>Find your band</h5>
+        <div className="eng-stone-tiles">
+          <Link to="/guides/wedding-rings/matching-band-to-engagement-ring" onClick={onNav}>
+            <i className="gem natural" /><span><b>Match my ring</b><small>Bands that sit flush</small></span><em>→</em>
+          </Link>
+          <Link to={`${WED}?stock=ready`} onClick={onNav}>
+            <i className="gem lab" /><span><b>Ready to Ship</b><small>Dispatched in 1–2 days</small></span><em>→</em>
+          </Link>
+        </div>
+        <Link to="/guides/wedding-rings/engraving-ideas" onClick={onNav} className="eng-mini">Engraving ideas →</Link>
+      </div>
+      <Cards onNav={onNav} cards={[[IMG.bands, 'Step by step', 'Wedding Ring Guidance', '/guides/wedding-rings'], [IMG.bandsRoses, 'Made to match', 'His & Hers Bands', WED], [IMG.couple, 'Personalise', 'Engraving Ideas', '/guides/wedding-rings/engraving-ideas']]} />
     </div></div>
-    <Bar onNav={onNav} all={['Shop all wedding rings', WED]} links={[['◇ Wedding ring guidance', '/guides/wedding-rings'], ['◯ Ring size guide', '/ring-size-guide'], ['◇ Book a consultation', '/#consult']]} /></div>
+    <Bar onNav={onNav} all={['Shop all wedding rings', WED]} links={[['◇ Wedding ring guidance', '/guides/wedding-rings'], ['◇ Book a consultation', '/#consult'], ['◯ Ring size guide', '/ring-size-guide'], ['↺ 30-day returns', '/policies/returns']]} /></div>
   );
 }
 
@@ -366,6 +362,8 @@ export function Header() {
   useEffect(() => { document.body.style.overflow = open ? 'hidden' : ''; }, [open]);
 
   const close = () => { setHover(null); setOpen(false); };
+  const [searchOpen, setSearchOpen] = useState(false);
+  useEffect(() => { setSearchOpen(false); }, [loc.pathname, loc.search]);
 
   return (
     <>
@@ -373,19 +371,33 @@ export function Header() {
         {ANN.map((t, i) => <span key={t} className={i === msg % ANN.length ? 'on' : ''}>{t}</span>)}
       </div>
       <header className={`header ${scrolled ? 'scrolled' : ''}`} onMouseLeave={leave} onMouseEnter={() => clearTimeout(timer.current)}>
-        <div className="util container hide-sm">
-          <span>📍 Sydney showroom · by appointment</span>
-          <div><a href="#consult">Book a consultation</a><Link to="/track-order">Order tracking</Link><Link to="/contact">Contact</Link><a href="tel:1300000000">1300 000 000</a></div>
-        </div>
         <div className="header-row container">
           <div className="header-left">
             <button className="icon-btn menu-toggle" aria-label="Open menu" onClick={() => setOpen(true)}>
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
             </button>
-            <div className="hide-sm"><SearchBox /></div>
+            <Link to="/" className="brand" aria-label="DIAMORA home">
+              <img className="brand-mark" src="/brand/mark.png" alt="" width="487" height="383" />
+              <span className="brand-text">
+                <img className="brand-word" src="/brand/wordmark.png" alt="DIAMORA" width="1217" height="167" />
+              </span>
+            </Link>
           </div>
-          <Link to="/" className="logo">DIAMORA<small>FINE DIAMONDS · AUSTRALIA</small></Link>
+          <nav className="nav hide-sm" aria-label="Main">
+            <ul>
+              {MENU.map((m) => (
+                <li key={m.label} onMouseEnter={() => enter(m.cols ? m.label : null)}>
+                  <Link to={m.to} className={`${m.accent ? 'accent' : ''} ${hover === m.label || section(m) ? 'on' : ''}`} onFocus={() => setHover(m.cols ? m.label : null)} aria-expanded={m.cols ? hover === m.label : undefined} aria-haspopup={m.cols ? 'true' : undefined}>{m.label}{m.cols && <i className="chev" aria-hidden="true" />}</Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <div className="header-actions">
+            <button className={`icon-btn ${searchOpen ? 'on' : ''}`} aria-label="Search" aria-expanded={searchOpen} onClick={() => setSearchOpen((v) => !v)}>
+              {searchOpen
+                ? <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                : <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>}
+            </button>
             <Link to="/account" className="icon-btn hide-sm" aria-label={customer ? `My account (${customer.name})` : 'Sign in or create account'} title={customer ? `Hi, ${customer.name.split(' ')[0]}` : 'Sign in'}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>{customer && <i className="dot-in" />}
             </Link>
@@ -399,22 +411,18 @@ export function Header() {
             </button>
           </div>
         </div>
-        <nav className="nav hide-sm" aria-label="Main">
-          <ul className="container">
-            {MENU.map((m) => (
-              <li key={m.label} onMouseEnter={() => enter(m.cols ? m.label : null)}>
-                <Link to={m.to} className={`${m.accent ? 'accent' : ''} ${hover === m.label || section(m) ? 'on' : ''}`} onFocus={() => setHover(m.cols ? m.label : null)} aria-expanded={m.cols ? hover === m.label : undefined} aria-haspopup={m.cols ? 'true' : undefined}>{m.label}{m.cols && <i className="chev" aria-hidden="true" />}</Link>
-              </li>
-            ))}
-          </ul>
-          {MENU.filter((m) => m.cols && m.label === hover).map((m) => <MegaPanel key={m.label} item={m} onNav={close} best={best} />)}
-        </nav>
+        {MENU.filter((m) => m.cols && m.label === hover).map((m) => <MegaPanel key={m.label} item={m} onNav={close} best={best} />)}
+        {searchOpen && (
+          <div className="hdr-search" onKeyDown={(e) => e.key === 'Escape' && setSearchOpen(false)}>
+            <div className="container"><SearchBox autoFocus onDone={() => setSearchOpen(false)} /></div>
+          </div>
+        )}
       </header>
 
       {/* Mobile drawer */}
       <div className={`drawer-backdrop ${open ? 'open' : ''}`} onClick={() => setOpen(false)} />
       <aside className={`m-drawer ${open ? 'open' : ''}`} aria-hidden={!open}>
-        <div className="m-head"><span className="logo small">DIAMORA</span><button className="icon-btn" onClick={() => setOpen(false)} aria-label="Close menu">✕</button></div>
+        <div className="m-head"><img className="m-brand" src="/brand/wordmark.png" alt="DIAMORA" /><button className="icon-btn" onClick={() => setOpen(false)} aria-label="Close menu">✕</button></div>
         <div className="m-search"><SearchBox onDone={() => setOpen(false)} /></div>
         <ul className="m-list">
           {MENU.map((m) => (
@@ -464,7 +472,7 @@ export function Footer() {
       </div>
       <div className="container footer-grid">
         <div>
-          <div className="logo light">DIAMORA</div>
+          <img className="footer-brand" src="/brand/logo-full-white.png" alt="DIAMORA — Timeless Luxury. Exceptional Trust." />
           <p className="muted-light">Australian diamond jewellery, crafted with transparency and backed by a lifetime promise.</p>
           <div className="pay">VISA · Mastercard · PayPal · Apple Pay · Afterpay</div>
         </div>

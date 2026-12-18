@@ -1,13 +1,31 @@
 // Outline diamond-shape icons for menus and filters.
+// Faceted top-view diamond cuts. Brilliant-style shapes share one facet pattern,
+// scaled into the outline; step cuts (emerald, princess, radiant) are drawn by hand.
+const pt = (cx, cy, rx, ry, deg) => { const r = (deg - 90) * Math.PI / 180; return [+(cx + rx * Math.cos(r)).toFixed(2), +(cy + ry * Math.sin(r)).toFixed(2)]; };
+function brilliant(cx, cy, rx, ry, k = 0.46) {
+  const d = [];
+  const tab = [...Array(8)].map((_, i) => pt(cx, cy, rx * k, ry * k, i * 45 + 22.5));
+  d.push(`M${tab.map((q) => q.join(' ')).join(' L')}Z`);
+  tab.forEach((q, i) => {
+    const o1 = pt(cx, cy, rx, ry, i * 45 + 22.5);
+    const s1 = pt(cx, cy, rx, ry, i * 45);
+    const s2 = pt(cx, cy, rx, ry, i * 45 + 45);
+    d.push(`M${q.join(' ')}L${o1.join(' ')}`);
+    d.push(`M${s1.join(' ')}L${q.join(' ')}L${s2.join(' ')}`);
+  });
+  return d.join('');
+}
+const F = { strokeWidth: 0.55 };
 const P = {
-  round: <circle cx="12" cy="12" r="8" />,
-  oval: <ellipse cx="12" cy="12" rx="6" ry="9" />,
-  emerald: <path d="M8 3h8l3 3v12l-3 3H8l-3-3V6z" />,
-  pear: <path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z" />,
-  princess: <rect x="4.5" y="4.5" width="15" height="15" />,
-  cushion: <rect x="4.5" y="4.5" width="15" height="15" rx="5" />,
-  marquise: <path d="M12 2c5 5 5 15 0 20C7 17 7 7 12 2z" />,
-  radiant: <path d="M8 3h8l3 3v12l-3 3H8l-3-3V6z M8 3l4 4 4-4 M8 21l4-4 4 4" />,
+  round: <><circle cx="12" cy="12" r="9.5" /><path {...F} d={brilliant(12, 12, 9.5, 9.5)} /></>,
+  oval: <><ellipse cx="12" cy="12" rx="7" ry="10" /><path {...F} d={brilliant(12, 12, 7, 10)} /></>,
+  cushion: <><rect x="2.5" y="2.5" width="19" height="19" rx="6" /><path {...F} d={brilliant(12, 12, 8.6, 8.6, 0.48)} /></>,
+  pear: <><path d="M12 2C15.8 6.4 19 10.6 19 14.6a7 7 0 0 1-14 0C5 10.6 8.2 6.4 12 2z" /><path {...F} d={`${brilliant(12, 14.6, 6.4, 6.4, 0.5).split('Z')[0]}Z M12 2L12 8.2 M12 2L9.4 8.9 M12 2L14.6 8.9 M7 11.4L9.4 11.1 M17 11.4L14.6 11.1 M5.4 16.6L9 16.3 M18.6 16.6L15 16.3 M8 20.4L10.4 17.8 M16 20.4L13.6 17.8 M12 21.6V18.2`} /></>,
+  marquise: <><path d="M12 1.5C17.6 6 17.6 18 12 22.5 6.4 18 6.4 6 12 1.5z" /><path {...F} d="M12 7.4L14.3 10 14.3 14 12 16.6 9.7 14 9.7 10Z M12 1.5V7.4 M12 22.5V16.6 M12 1.5L9.7 10 M12 1.5L14.3 10 M12 22.5L9.7 14 M12 22.5L14.3 14 M7.8 12H9.7 M16.2 12H14.3 M8.3 7.5L9.7 10 M15.7 7.5L14.3 10 M8.3 16.5L9.7 14 M15.7 16.5L14.3 14" /></>,
+  emerald: <><path d="M8 2h8l3.5 3.5v13L16 22H8l-3.5-3.5v-13z" /><path {...F} d="M8.9 4.3h6.2l2.1 2.1v11.2l-2.1 2.1H8.9l-2.1-2.1V6.4z M9.9 6.6h4.2l1 1v8.8l-1 1H9.9l-1-1V7.6z M8 2l1.9 4.6 M16 2l-1.9 4.6 M8 22l1.9-4.6 M16 22l-1.9-4.6 M4.5 5.5l4.4 2.1 M19.5 5.5l-4.4 2.1 M4.5 18.5l4.4-2.1 M19.5 18.5l-4.4-2.1" /></>,
+  princess: <><rect x="3" y="3" width="18" height="18" /><path {...F} d="M3 3l18 18M21 3L3 21 M8 8h8v8H8z M12 3L8 8 M12 3l4 5 M12 21l-4-5 M12 21l4-5 M3 12l5-4 M3 12l5 4 M21 12l-5-4 M21 12l-5 4" /></>,
+  radiant: <><path d="M7.5 2h9l3 3v14l-3 3h-9l-3-3V5z" /><path {...F} d="M9 6h6l1.5 1.5v9L15 18H9l-1.5-1.5v-9z M7.5 2L9 6 M16.5 2L15 6 M7.5 22L9 18 M16.5 22L15 18 M4.5 5l3 2.5 M19.5 5l-3 2.5 M4.5 19l3-2.5 M19.5 19l-3-2.5 M12 2v4 M12 22v-4 M4.5 12h3 M19.5 12h-3 M9 6l3 6 3-6 M9 18l3-6 3 6" /></>,
+  all: <><circle cx="5.5" cy="12" r="3.6" /><path d="M12 7.4l3.4 4.6-3.4 4.6L8.6 12z" /><rect x="16" y="8.6" width="5.4" height="6.8" rx=".6" /><path {...F} d="M5.5 9.6v4.8M3.1 12h4.8M12 9.4v5.2M17.6 10.4h2.2v3.2h-2.2z" /></>,
 };
 
 // Side-view ring silhouettes for the Style filter.
@@ -41,7 +59,7 @@ export function StyleIcon({ style, size = 34 }) {
 
 export function ShapeIcon({ shape, size = 18 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="0.95" strokeLinejoin="round" aria-hidden="true">
       {P[shape] || P.round}
     </svg>
   );
