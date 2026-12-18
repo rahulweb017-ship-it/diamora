@@ -29,6 +29,8 @@ const other = [
   ['The Laurel Hoops', 'earrings', 'marquise', 1.6, 'lab', 1990, 'made', '1693212793204-bcea856c75fe', 'white', 'Hoops'],
   ['The Cushion Pendant', 'necklaces', 'cushion', 1.2, 'lab', 1690, 'ready', '1589128777073-263566ae5e4d', 'white', 'Pendant'],
   ['The Baguette Bar', 'necklaces', 'emerald', 0.6, 'lab', 1390, 'made', '1771515411694-57fb626159d1', 'yellow', 'Bar'],
+  ['The Fine Link Chain', 'necklaces', 'round', 0, 'none', 590, 'ready', '1771515411694-57fb626159d1', 'yellow', 'Chain'],
+  ['The Diamond Station Chain', 'necklaces', 'round', 0.5, 'lab', 1190, 'made', '1589128777073-263566ae5e4d', 'white', 'Chain'],
   ['The Tennis Bracelet', 'bracelets', 'round', 5.0, 'lab', 4290, 'ready', '1705575518997-82a71bcc75a2', 'white', 'Tennis'],
   ['The Classic Band', 'wedding', 'round', 0, 'none', 890, 'ready', '1622398925373-3f91b1e275f5', 'yellow', 'Classic'],
   ['The Pavé Band', 'wedding', 'round', 0.5, 'lab', 1490, 'made', '1562249004-1f7289c19c49', 'white', 'Pave'],
@@ -39,11 +41,13 @@ const other = [
   ['The Meridian Band', 'wedding', 'round', 0.2, 'lab', 1790, 'made', '1607703829739-c05b7beddf60', 'white', 'Mens Diamond'],
 ];
 
+const NEW = new Set(['The Duet', 'The Marlowe', 'The Sapphira', 'The Laurel Hoops', 'The Fine Link Chain', 'The Diamond Station Chain', 'The Contour Band']);
+
 const slug = (n) => n.toLowerCase().replace(/^the /, '').replace(/\s+/g, '-');
 
 export const products = [
   ...rings.map(([name, shape, carat, origin, price, stock, style, colour, clarity, img, metal], i) => ({
-    name, shape, carat, origin, price, stock, style, colour, clarity, metal,
+    name, shape, carat, origin, price, stock, style, colour, clarity, metal, newArrival: NEW.has(name),
     category: 'engagement',
     sku: `DIA-ER-${String(i + 1).padStart(4, '0')}`,
     image: U(img),
@@ -51,7 +55,7 @@ export const products = [
     description: `A ${carat.toFixed(2)}ct ${shape} centre diamond — lab grown or natural, your choice — in a refined ${style.toLowerCase()} setting, handcrafted with care.`,
   })),
   ...other.map(([name, category, shape, carat, origin, price, stock, img, metal, style], i) => ({
-    name, category, shape, carat, origin, price, stock, metal,
+    name, category, shape, carat, origin, price, stock, metal, newArrival: NEW.has(name),
     style: style || (category === 'wedding' ? 'Band' : 'Fine jewellery'),
     colour: 'F', clarity: 'VS1',
     sku: `DIA-FJ-${String(i + 1).padStart(4, '0')}`,

@@ -19,7 +19,8 @@ const META = {
   engagement: ['Engagement Rings', 'Certified lab grown and natural diamonds, handcrafted in solid gold.', IMG.hand],
   wedding: ['Wedding Rings', 'Classic and diamond bands designed to sit perfectly with your ring.', IMG.bands],
   earrings: ['Earrings', 'Diamond studs, drops and hoops for every day and every occasion.', IMG.cat.Earrings],
-  necklaces: ['Necklaces & Pendants', 'Solitaires and modern pendants in solid gold.', IMG.necklaceModel],
+  necklaces: ['Necklaces & Chains', 'Pendants, bar necklaces and fine gold chains.', IMG.necklaceModel],
+  new: ['New Arrivals', 'The latest DIAMORA designs, fresh from our workshop.', IMG.necklaceModel],
   sale: ['Sale', 'Limited-time offers on selected pieces. Prices shown include the discount and GST.', IMG.necklaceModel],
   bracelets: ['Bracelets', 'Tennis bracelets and fine chains to layer or wear alone.', IMG.cat.Bracelets],
 };
@@ -34,6 +35,7 @@ export default function Shop() {
   useEffect(() => {
     const q = new URLSearchParams(params);
     if (category === 'sale') q.set('sale', '1');
+    else if (category === 'new') q.set('new', '1');
     else if (META[category]) q.set('category', category);
     fetch(`/api/products?${q}`).then((r) => r.json()).then(setData).catch(() => {});
   }, [params, category]);

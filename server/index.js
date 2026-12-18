@@ -44,6 +44,7 @@ app.get('/api/products', (req, res) => {
   );
   list = list.map(decorate);
   if (req.query.sale) list = list.filter((p) => p.promo);
+  if (req.query.new) list = list.filter((p) => p.newArrival);
   if (sort === 'price-asc') list = [...list].sort((a, b) => a.salePrice - b.salePrice);
   if (sort === 'price-desc') list = [...list].sort((a, b) => b.salePrice - a.salePrice);
   res.json({ count: list.length, items: list });

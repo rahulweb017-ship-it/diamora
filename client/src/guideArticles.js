@@ -89,7 +89,7 @@ export const ARTICLES = [
     sections: [
       { h: 'Elongated shapes', p: ['Oval, pear, marquise and emerald cuts draw the eye along the finger, making hands look longer and slimmer. They also look larger than a round of the same carat.'] },
       { h: 'By finger type', list: [['Petite fingers', 'Oval or pear in a delicate band'], ['Long, slim fingers', 'Almost anything — round, cushion and emerald look striking'], ['Wider fingers', 'Elongated shapes with a slightly thicker band for balance'], ['Short fingers', 'Oval, pear or marquise set vertically']] },
-      { h: 'Try before you decide', p: ['Shape is personal — the best test is trying a few on. Visit our Sydney showroom or book a video consultation.'], cta: ['Shop by shape', '/shop/engagement'] },
+      { h: 'Try before you decide', p: ['Shape is personal — the best test is seeing a few on a hand. Browse our on-hand photos, or book a video consultation and we’ll show you shapes side by side.'], cta: ['Shop by shape', '/shop/engagement'] },
     ] },
 
   { slug: 'best-metal-for-engagement-rings', cat: 'Metals', date: '2026-08-21', mins: 5, img: P.gold, featured: true,

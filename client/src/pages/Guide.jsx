@@ -45,7 +45,7 @@ const GUIDES = {
         body: ['Every engagement ring comes with a lifetime warranty, 30-day returns and our lifetime buyback, subject to terms. Insured express delivery is free across Australia, discreetly packaged.'],
         cta: ['See our policies', '/policies/warranty'] },
     ],
-    end: { title: 'Ready to find the one?', text: 'Browse the collection or book a private consultation, in our Sydney showroom or by video.', links: [['Shop engagement rings', ENG], ['Book a consultation', '/#consult']] },
+    end: { title: 'Ready to find the one?', text: 'Browse the collection or book a free video consultation with our diamond specialists.', links: [['Shop engagement rings', ENG], ['Book a consultation', '/#consult']] },
   },
   'wedding-rings': {
     eyebrow: 'Wedding Ring Guidance',
@@ -191,7 +191,7 @@ export function GuideHub({ hub }) {
         <p className="hub-other">Also see: {Object.entries(HUBS).filter(([k]) => k !== hub).map(([k, o]) => <Link key={k} to={`/guides/${k}`} className="link">{o.name}</Link>)}</p>
       </div>
       <section className="guide-end">
-        <div className="container"><h2>Still have questions?</h2><p>Our jewellers are happy to help — in our Sydney showroom or by video call.</p>
+        <div className="container"><h2>Still have questions?</h2><p>Our jewellers are happy to help by video call, phone or email.</p>
           <div><Link to="/#consult" className="btn">Book a consultation</Link><Link to={H.shop[1]} className="btn btn-outline">{H.shop[0]}</Link></div></div>
       </section>
     </main>

@@ -4,7 +4,7 @@ import { IMG, img } from '../images.js';
 import { aud } from '../components/ProductCard.jsx';
 
 // Placeholder contact details — swap for DIAMORA's real ones before launch.
-export const CONTACT = { phone: '1300 000 000', tel: '1300000000', email: 'hello@diamora.com.au', showroom: 'Sydney showroom, by appointment', hours: 'Mon–Fri 10am–6pm · Sat 10am–4pm (AEST)' };
+export const CONTACT = { phone: '1300 000 000', tel: '1300000000', email: 'hello@diamora.com.au', hours: 'Mon–Fri 10am–6pm · Sat 10am–4pm (AEST)' };
 
 function Hero({ eyebrow, title, text, image }) {
   return (
@@ -45,8 +45,8 @@ export function About() {
         </div>
       </section>
       <section className="container info-cta">
-        <h2>Visit us, or let us come to you</h2>
-        <p className="muted">Book a private appointment at our Sydney showroom, or a video consultation from anywhere in Australia.</p>
+        <h2>We come to you, online</h2>
+        <p className="muted">We’re an online jeweller. Book a free video consultation with a diamond specialist from anywhere in Australia.</p>
         <div className="btn-row center"><Link to="/contact" className="btn">Contact us</Link><Link to="/shop/engagement" className="btn btn-outline">Shop engagement rings</Link></div>
       </section>
     </main>
@@ -72,7 +72,6 @@ export function Contact() {
         <aside className="contact-ways">
           <div><h4>Call</h4><a href={`tel:${CONTACT.tel}`}>{CONTACT.phone}</a><small>{CONTACT.hours}</small></div>
           <div><h4>Email</h4><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a><small>Replies within one business day</small></div>
-          <div><h4>Showroom</h4><span>{CONTACT.showroom}</span><small>Private appointments, including after hours</small></div>
           <div><h4>Video consultation</h4><span>Anywhere in Australia</span><Link to="/#consult" className="link">Book a time</Link></div>
         </aside>
         {state === 'sent' ? (
@@ -200,7 +199,7 @@ export function SizeGuide() {
       <section className="container size-ways">
         <div><span className="num">01</span><h3>Measure a ring that fits</h3><p>Measure the inside diameter of a ring worn on the same finger and match it to the chart below.</p></div>
         <div><span className="num">02</span><h3>Measure your finger</h3><p>Wrap a strip of paper around the base of your finger, mark where it overlaps, and measure the length in millimetres.</p></div>
-        <div><span className="num">03</span><h3>Visit or ask us</h3><p>Book a showroom appointment, or <Link to="/contact" className="link">ask for a free ring sizer</Link> to be posted to you.</p></div>
+        <div><span className="num">03</span><h3>Ask us</h3><p>Book a video consultation, or <Link to="/contact" className="link">ask for a free ring sizer</Link> to be posted to you.</p></div>
       </section>
       <section className="container size-tool">
         <label>Finger circumference (mm)<input type="number" step="0.1" min="40" max="70" value={mm} onChange={(e) => setMm(e.target.value)} placeholder="e.g. 54" /></label>
