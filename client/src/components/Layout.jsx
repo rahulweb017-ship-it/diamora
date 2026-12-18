@@ -267,10 +267,7 @@ function JewelleryPanel({ onNav }) {
           <Link to="/shop/earrings" onClick={onNav} className="fj-all">Shop all jewellery →</Link>
         </aside>
         <div className="fj-main">
-          <div className="eng-col"><h5>Shop by Type</h5>
-            <div className="eng-style-grid">{FJ_TYPES.map(([k, l, t]) => <Link key={l} to={t} onClick={onNav} className="eng-style"><span className="eng-ico"><StyleIcon style={k} size={30} /></span><span><b>{l}</b></span></Link>)}</div>
-          </div>
-          <div className="eng-col"><h5>Diamonds</h5>
+          <div className="eng-col"><h5>Stone</h5>
             <div className="eng-stone-tiles">
               <Link to="/shop/earrings?origin=lab" onClick={onNav}><i className="gem lab" /><span><b>Lab Grown</b><small>Brilliant and accessible</small></span><em>→</em></Link>
               <Link to="/shop/earrings?origin=natural" onClick={onNav}><i className="gem natural" /><span><b>Natural</b><small>Rare and timeless</small></span><em>→</em></Link>

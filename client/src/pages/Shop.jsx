@@ -25,6 +25,42 @@ const META = {
   bracelets: ['Bracelets', 'Tennis bracelets and fine chains to layer or wear alone.', IMG.cat.Bracelets],
 };
 
+// Picture tiles under the heading: each a quick filter for that page.
+const MET = [['Yellow Gold', 'metal=yellow'], ['White Gold', 'metal=white'], ['Rose Gold', 'metal=rose']];
+const STONE = [['Lab Grown', 'origin=lab'], ['Natural', 'origin=natural']];
+const TILES = {
+  engagement: [['Solitaire', 'style=solitaire'], ['Halo', 'style=halo'], ['Trilogy', 'style=trilogy'], ['Toi et Moi', 'style=toi-et-moi'], ['Bridal Set', 'style=bridal-set'], ...MET, ['Lab Grown', 'origin=lab']],
+  wedding: [['Classic', 'style=classic'], ['Pavé', 'style=pave'], ['Eternity', 'style=eternity'], ['Curved', 'style=curved'], ['Men’s', 'style=mens-classic'], ...MET],
+  earrings: [['Studs', 'style=studs'], ['Drops', 'style=drops'], ['Hoops', 'style=hoops'], ...MET, ...STONE],
+  necklaces: [['Pendants', 'style=pendant'], ['Bar Necklaces', 'style=bar'], ['Chains', 'style=chain'], ...MET, ...STONE],
+  bracelets: [['Tennis', 'style=tennis'], ...MET, ...STONE],
+  new: [['Engagement', 'category=engagement'], ['Wedding', 'category=wedding'], ['Earrings', 'category=earrings'], ['Necklaces', 'category=necklaces']],
+};
+
+function TileRow({ category }) {
+  const list = TILES[category];
+  const [pics, setPics] = useState({});
+  useEffect(() => {
+    if (!list) return;
+    const base = category === 'new' ? 'new=1' : category === 'sale' ? 'sale=1' : `category=${category}`;
+    Promise.all(list.map(([l, f]) => fetch(`/api/products?${base}&${f}`).then((r) => r.json()).then((d) => [l, d.items[0]?.image]).catch(() => [l, null])))
+      .then((r) => setPics(Object.fromEntries(r)));
+  }, [category]);
+  if (!list) return null;
+  const shown = list.filter(([l]) => pics[l] !== undefined ? pics[l] : true);
+  return (
+    <section className="container plp-tiles" aria-label="Shop by">
+      {shown.map(([l, f]) => (
+        <Link key={l} to={`/shop/${category}?${f}`} className="plp-tile">
+          <span>{pics[l] && <img src={img(pics[l], 300, 240)} alt="" loading="lazy" />}</span>
+          <b>{l}</b>
+        </Link>
+      ))}
+      <Link to={`/shop/${category}`} className="plp-tile all"><span><em>→</em></span><b>Shop all</b></Link>
+    </section>
+  );
+}
+
 export default function Shop() {
   const { category = 'engagement' } = useParams();
   const [params, setParams] = useSearchParams();
@@ -58,6 +94,8 @@ export default function Shop() {
           <p>{sub}</p>
         </div>
       </section>
+
+      <TileRow category={category} />
 
       <div className="container shop">
         {category === 'engagement' && (
