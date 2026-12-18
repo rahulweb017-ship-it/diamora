@@ -1209,3 +1209,34 @@ a.ann-side { gap: 7px; }
 .dyo-photo .dyo-chip { top: 10px; bottom: auto; }
 .dyo-photo-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 12px 10px; background: linear-gradient(transparent, rgba(0,0,0,.6)); color: #fff; font-size: 12px; }
 .dyo-photo-cap b { font-weight: 600; }
+/* Design Your Own: mobile */
+.dyo-mbar { display: none; }
+@media (max-width: 980px) {
+  .dyo-mbar { display: flex; align-items: center; gap: 10px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: #fff; border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgba(0,0,0,.08); padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); }
+  .dyo-mbar img { width: 44px; height: 44px; object-fit: cover; flex: none; }
+  .dyo-mbar span { flex: 1; min-width: 0; }
+  .dyo-mbar small { display: block; font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: capitalize; }
+  .dyo-mbar b { font-family: var(--serif); font-size: 22px; font-weight: 500; }
+  .dyo-mbar .btn { padding: 12px 14px; font-size: 11px; white-space: nowrap; }
+  .dyo { padding-bottom: 76px; }
+  .dyo-summary .btn.wide { display: none; }
+}
+@media (max-width: 600px) {
+  .dyo-hero { padding: 20px 0 14px; }
+  .dyo-hero h1 { font-size: 32px; }
+  .dyo-hero p { font-size: 14px; }
+  .dyo-steps { margin-top: 14px; }
+  .dyo-body { padding-top: 20px; gap: 26px; }
+  .dyo-main h2 { font-size: 26px; margin-bottom: 12px; }
+  .dyo-card { padding: 14px 8px 12px; }
+  .dyo-card small { display: none; }
+  .dyo-ico { height: 36px; margin-bottom: 4px; }
+  .dyo-ico svg { width: 42px; }
+  .dyo-card em { margin-top: 2px; }
+  .dyo-shapes button { padding: 10px 2px; font-size: 11.5px; }
+  .dyo-opt { padding: 12px; }
+  .dyo-nav { margin-top: 22px; }
+  .dyo-nav .btn { padding: 13px 16px; }
+  .dyo-how { grid-template-columns: 1fr 1fr; gap: 18px; padding-top: 28px; padding-bottom: 30px; }
+  .dyo-how h3 { font-size: 19px; }
+}

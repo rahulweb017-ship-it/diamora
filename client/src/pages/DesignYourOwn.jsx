@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ENG_STYLES } from '../components/Layout.jsx';
 import { ShapeIcon, StyleIcon } from '../components/Icons.jsx';
@@ -34,7 +34,12 @@ export default function DesignYourOwn() {
     const score = (p) => (key(p.style) === d.setting ? 4 : 0) + (p.shape === d.shape ? 2 : 0) + (p.metal === d.metal ? 1 : 0);
     return [...rings].sort((a, b) => score(b) - score(a))[0];
   }, [rings, d.setting, d.shape, d.metal]);
-  useEffect(() => { window.scrollTo({ top: 0, behavior: 'smooth' }); }, [step]);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    const el = document.querySelector('.dyo-steps');
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 90, behavior: 'smooth' });
+  }, [step]);
 
   const est = useMemo(() => {
     const parts = [
@@ -168,6 +173,14 @@ export default function DesignYourOwn() {
           <small className="muted">Inc. GST. Your final price is confirmed by our jewellers before anything is made.</small>
           {step < 3 && <button className="btn wide" onClick={() => setStep(3)}>Review my design</button>}
         </aside>
+      </div>
+
+      <div className="dyo-mbar">
+        {match && <img src={img(match.image, 120, 120)} alt="" />}
+        <span><small>{settingName} · {d.carat.toFixed(2)}ct {d.shape}</small><b>{aud(est.total)}</b></span>
+        {step < 3
+          ? <button className="btn" onClick={() => setStep(step + 1)}>Next: {STEPS[step + 1]}</button>
+          : <button className="btn ghost" onClick={() => document.querySelector('.dyo-form')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>Send design</button>}
       </div>
 
       <section className="dyo-how container">
