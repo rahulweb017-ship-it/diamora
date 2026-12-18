@@ -131,7 +131,7 @@ export default function Home() {
             <p className="eyebrow">Diamond Education</p>
             <h3>Lab-grown or natural?</h3>
             <p>Both are real diamonds — chemically, physically and optically identical. We disclose origin clearly on every piece.</p>
-            <a className="btn btn-light" href="#">Compare the difference</a>
+            <Link className="btn btn-light" to="/education#lab-vs-natural">Compare the difference</Link>
           </div>
         </div>
         <div className="panel budget-panel">
@@ -177,9 +177,9 @@ export default function Home() {
             <h2 className="section-title">More than a purchase</h2>
           </div>
           <div className="promise-grid">
-            <div><span className="num">01</span><h4>Lifetime Buyback & Exchange</h4><p>A transparent, itemised estimate based on gold weight and approved diamond terms — clearly separated from a confirmed quote.</p><a href="#" className="link">How it works</a></div>
-            <div><span className="num">02</span><h4>Lifetime Warranty</h4><p>We stand behind our craftsmanship for life, in addition to your rights under the Australian Consumer Law.</p><a href="#" className="link">Warranty details</a></div>
-            <div><span className="num">03</span><h4>30-Day Returns</h4><p>Changed your mind? Return eligible pieces within 30 days in original condition.</p><a href="#" className="link">Returns policy</a></div>
+            <div><span className="num">01</span><h4>Lifetime Buyback & Exchange</h4><p>A transparent, itemised estimate based on gold weight and approved diamond terms — clearly separated from a confirmed quote.</p><Link to="/policies/buyback" className="link">How it works</Link></div>
+            <div><span className="num">02</span><h4>Lifetime Warranty</h4><p>We stand behind our craftsmanship for life, in addition to your rights under the Australian Consumer Law.</p><Link to="/policies/warranty" className="link">Warranty details</Link></div>
+            <div><span className="num">03</span><h4>30-Day Returns</h4><p>Changed your mind? Return eligible pieces within 30 days in original condition.</p><Link to="/policies/returns" className="link">Returns policy</Link></div>
           </div>
         </div>
       </section>
@@ -200,7 +200,7 @@ export default function Home() {
             <p className="eyebrow">Our Story</p>
             <h3>Designed in Australia</h3>
             <p>DIAMORA was founded on a simple idea: fine jewellery should be beautiful, honest and valued for life.</p>
-            <a href="#" className="link light">About DIAMORA</a>
+            <Link to="/about" className="link light">About DIAMORA</Link>
           </div>
         </div>
       </section>

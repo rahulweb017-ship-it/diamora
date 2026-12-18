@@ -14,7 +14,7 @@ const rings = [
   ['The Seraphine', 'pear', 1.3, 'lab', 2380, 'made', 'Cluster', 'E', 'VS1', '1607703829739-c05b7beddf60', 'white'],
   ['The Lumen', 'radiant', 2.2, 'lab', 3790, 'ready', 'Halo', 'D', 'VVS1', '1747116404311-55f8d8944e83', 'white'],
   ['The Wren', 'round', 0.9, 'natural', 5490, 'made', 'Side accent', 'G', 'SI1', '1598560917807-1bae44bd2be8', 'yellow'],
-  ['The Rosalie', 'round', 1.1, 'lab', 2290, 'ready', 'Halo', 'F', 'VS1', '1605100804763-247f67b3557e', 'rose'],
+  ['The Rosalie', 'round', 1.1, 'lab', 2290, 'ready', 'Trilogy', 'F', 'VS1', '1605100804763-247f67b3557e', 'rose'],
 ];
 
 const other = [

@@ -4,27 +4,34 @@ import SearchBox from './SearchBox.jsx';
 import { useStore } from '../store.jsx';
 import { img } from '../images.js';
 import { aud } from './ProductCard.jsx';
-import { ShapeIcon } from './Icons.jsx';
+import { ShapeIcon, StyleIcon } from './Icons.jsx';
 import { IMG } from '../images.js';
 
 const ENG = '/shop/engagement';
+const ENG_STYLES = [['solitaire', 'Solitaire', 'Timeless single stone'], ['halo', 'Halo', 'A frame of light'], ['hidden-halo', 'Hidden halo', 'A secret sparkle'], ['side-accent', 'Side stone', 'Diamonds down the band'], ['trilogy', 'Trilogy', 'Past, present, future'], ['cluster', 'Cluster', 'Petals of brilliance']];
+const ENG_METALS = [['yellow', 'Yellow gold'], ['white', 'White gold'], ['rose', 'Rose gold']];
+export const ENG_PRICES = [['0-2500', 'Under $2,500'], ['2500-3500', '$2,500 – $3,500'], ['3500-5000', '$3,500 – $5,000'], ['5000-', '$5,000 +']];
 const MENU = [
+  { label: 'Home', to: '/' },
   {
     label: 'Engagement Rings', to: ENG,
+    rich: true,
+    // `cols` is also used by the mobile menu
     cols: [
-      { title: 'Shop by Shape', shapes: true },
-      { title: 'Shop by Style', links: [['Solitaire', ENG], ['Halo', ENG], ['Hidden halo', ENG], ['Trilogy', ENG], ['Cluster', ENG], ['Side accent', ENG]] },
-      { title: 'Collections', links: [['Ready to ship', `${ENG}?stock=ready`], ['Bestsellers', ENG], ['Under $2,500', `${ENG}?maxPrice=2500`], ['Shop all engagement', ENG]] },
+      { title: 'Style', links: ENG_STYLES.map(([k, l]) => [l, `${ENG}?style=${k}`]) },
+      { title: 'Stone', links: [['Lab-created diamond', `${ENG}?origin=lab`], ['Natural diamond', `${ENG}?origin=natural`]] },
+      { title: 'Shape', shapes: true },
+      { title: 'Metal', links: ENG_METALS.map(([k, l]) => [l, `${ENG}?metal=${k}`]) },
+      { title: 'Price', links: ENG_PRICES.map(([k, l]) => [l, `${ENG}?price=${k}`]) },
     ],
     feature: { img: IMG.hand, title: 'Ready to Ship', text: 'Real stock in Australia, dispatched in 1–2 days.', to: `${ENG}?stock=ready` },
-    bestsellers: true,
   },
   {
     label: 'Wedding Rings', to: '/shop/wedding',
     cols: [
       { title: 'Women', links: [['Classic bands', '/shop/wedding'], ['Pavé & diamond bands', '/shop/wedding'], ['Eternity rings', '/shop/wedding'], ['Curved & contour', '/shop/wedding']] },
       { title: 'Men', links: [['Classic bands', '/shop/wedding'], ['Textured bands', '/shop/wedding'], ['Diamond bands', '/shop/wedding']] },
-      { title: 'Help', links: [['Find a matching band', '/shop/wedding'], ['Ring size guide', '#'], ['Metal guide', '#']] },
+      { title: 'Help', links: [['Find a matching band', '/shop/wedding'], ['Ring size guide', '/ring-size-guide'], ['Metal guide', '/education']] },
     ],
     feature: { img: IMG.bands, title: 'Made to match', text: 'Bands designed to sit perfectly with your ring.', to: '/shop/wedding' },
   },
@@ -33,7 +40,7 @@ const MENU = [
     cols: [
       { title: 'Shop Diamonds', links: [['Lab-grown diamonds', `${ENG}?origin=lab`], ['Natural diamonds', `${ENG}?origin=natural`], ['Certified (IGI / GIA)', ENG]] },
       { title: 'Shop by Shape', shapes: true },
-      { title: 'Diamond Education', links: [['The 4Cs explained', '#'], ['Lab-grown vs natural', '#'], ['Verify a certificate', '#']] },
+      { title: 'Diamond Education', links: [['The 4Cs explained', '/education'], ['Lab-created vs natural', '/education#lab-vs-natural'], ['Diamond FAQs', '/faq']] },
     ],
     feature: { img: IMG.loose, title: 'Know your diamond', text: 'Every centre stone graded and clearly disclosed.', to: ENG },
   },
@@ -59,7 +66,99 @@ const ANNOUNCE = [
 
 const SHAPE_LIST = ['round', 'oval', 'emerald', 'pear', 'princess', 'cushion', 'marquise', 'radiant'];
 
+// Engagement rings: a richer panel — icon columns, live price hints and editorial cards.
+function EngagementPanel({ onNav, best }) {
+  const [shape, setShape] = useState(null);
+  const top = best[0];
+  return (
+    <div className="mega mega-eng">
+      <div className="container">
+        <div className="eng-grid">
+          <div className="eng-col">
+            <h5>Style</h5>
+            {ENG_STYLES.map(([k, l, sub]) => (
+              <Link key={k} to={`${ENG}?style=${k}`} onClick={onNav} className="eng-style">
+                <span className="eng-ico"><StyleIcon style={k} size={30} /></span>
+                <span><b>{l}</b><small>{sub}</small></span>
+              </Link>
+            ))}
+          </div>
+
+          <div className="eng-col">
+            <h5>Stone</h5>
+            <Link to={`${ENG}?origin=lab`} onClick={onNav} className="eng-stone">
+              <i className="gem lab" /><span><b>Lab-created</b><small>Same sparkle, kinder price</small></span>
+            </Link>
+            <Link to={`${ENG}?origin=natural`} onClick={onNav} className="eng-stone">
+              <i className="gem natural" /><span><b>Natural</b><small>Formed over a billion years</small></span>
+            </Link>
+            <Link to="/education#lab-vs-natural" onClick={onNav} className="eng-mini">Compare the two →</Link>
+
+            <h5 className="mt">Metal</h5>
+            <div className="eng-metals">
+              {ENG_METALS.map(([k, l]) => (
+                <Link key={k} to={`${ENG}?metal=${k}`} onClick={onNav} title={l}><i className={`sw ${k[0]}`} /><span>{l.split(' ')[0]}</span></Link>
+              ))}
+            </div>
+            <small className="eng-note">9K · 14K · 18K solid gold</small>
+          </div>
+
+          <div className="eng-col">
+            <h5>Shape</h5>
+            <div className="eng-shapes" onMouseLeave={() => setShape(null)}>
+              {SHAPE_LIST.map((s) => (
+                <Link key={s} to={`${ENG}?shape=${s}`} onClick={onNav} onMouseEnter={() => setShape(s)} className={shape === s ? 'on' : ''}>
+                  <ShapeIcon shape={s} size={30} /><span>{s}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          <div className="eng-col">
+            <h5>Price</h5>
+            {ENG_PRICES.map(([k, l]) => <Link key={k} to={`${ENG}?price=${k}`} onClick={onNav} className="eng-price">{l}</Link>)}
+            <div className="eng-pay"><b>Afterpay available</b><small>4 interest-free payments</small></div>
+          </div>
+
+          <div className="eng-cards">
+            <Link to={`${ENG}?stock=ready`} onClick={onNav} className="eng-card big">
+              <img src={img(IMG.hand, 600, 640)} alt="" loading="lazy" />
+              <span className="eng-card-txt"><small>Dispatched in 1–2 days</small><b>Ready to Ship</b></span>
+            </Link>
+            <Link to="/education" onClick={onNav} className="eng-card">
+              <img src={img(IMG.loose, 400, 300)} alt="" loading="lazy" />
+              <span className="eng-card-txt"><b>Buying Guide</b></span>
+            </Link>
+            {top ? (
+              <Link to={`/product/${top.slug}`} onClick={onNav} className="eng-card">
+                <img src={img(top.image, 400, 300)} alt="" loading="lazy" />
+                <span className="eng-card-txt"><small>Bestseller</small><b>{top.name}</b></span>
+              </Link>
+            ) : (
+              <Link to="/#consult" onClick={onNav} className="eng-card">
+                <img src={img(IMG.couple, 400, 300)} alt="" loading="lazy" />
+                <span className="eng-card-txt"><b>Design Your Own</b></span>
+              </Link>
+            )}
+          </div>
+        </div>
+      </div>
+      <div className="eng-bar">
+        <div className="container">
+          <Link to={ENG} onClick={onNav} className="eng-all">Shop all engagement rings →</Link>
+          <span>
+            <Link to="/#consult" onClick={onNav}>◇ Book a consultation</Link>
+            <Link to="/ring-size-guide" onClick={onNav}>◯ Ring size guide</Link>
+            <Link to="/policies/returns" onClick={onNav}>↺ 30-day returns</Link>
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function MegaPanel({ item, onNav, best }) {
+  if (item.rich) return <EngagementPanel onNav={onNav} best={best} />;
   return (
     <div className="mega">
       <div className="container mega-grid">
@@ -142,7 +241,7 @@ export function Header() {
       <header className={`header ${scrolled ? 'scrolled' : ''}`} onMouseLeave={leave} onMouseEnter={() => clearTimeout(timer.current)}>
         <div className="util container hide-sm">
           <span>📍 Sydney showroom · by appointment</span>
-          <div><a href="#consult">Book a consultation</a><a href="#">Order tracking</a><a href="#">Contact</a><a href="tel:1300000000">1300 000 000</a></div>
+          <div><a href="#consult">Book a consultation</a><Link to="/track-order">Order tracking</Link><Link to="/contact">Contact</Link><a href="tel:1300000000">1300 000 000</a></div>
         </div>
         <div className="header-row container">
           <div className="header-left">
@@ -210,7 +309,7 @@ export function Header() {
             </li>
           ))}
         </ul>
-        <div className="m-foot"><Link to="/wishlist">♡ Wishlist ({wish.length})</Link><a href="#consult">Book a consultation</a><Link to="/account">{customer ? 'My account' : 'Sign in / Join'}</Link><a href="#">Order tracking</a><a href="tel:1300000000">Call 1300 000 000</a></div>
+        <div className="m-foot"><Link to="/wishlist">♡ Wishlist ({wish.length})</Link><a href="#consult">Book a consultation</a><Link to="/account">{customer ? 'My account' : 'Sign in / Join'}</Link><Link to="/track-order">Order tracking</Link><a href="tel:1300000000">Call 1300 000 000</a></div>
       </aside>
     </>
   );
@@ -236,12 +335,12 @@ export function Footer() {
           <div className="pay">VISA · Mastercard · PayPal · Apple Pay · Afterpay</div>
         </div>
         <div><h4>Shop</h4><Link to="/shop/engagement">Engagement Rings</Link><Link to="/shop/wedding">Wedding Rings</Link><Link to="/shop/earrings">Earrings</Link><Link to="/shop/necklaces">Necklaces</Link><Link to="/shop/engagement?stock=ready">Ready to Ship</Link></div>
-        <div><h4>The DIAMORA Promise</h4><a href="#">Lifetime Buyback</a><a href="#">Lifetime Warranty</a><a href="#">30-Day Returns</a><a href="#">Order Tracking</a></div>
-        <div><h4>Help</h4><a href="#">Diamond Education</a><a href="#">Ring Size Guide</a><a href="#">FAQs</a><a href="#">Contact Us</a><a href="#">About Us</a></div>
+        <div><h4>The DIAMORA Promise</h4><Link to="/policies/buyback">Lifetime Buyback</Link><Link to="/policies/warranty">Lifetime Warranty</Link><Link to="/policies/returns">30-Day Returns</Link><Link to="/policies/shipping">Shipping & Delivery</Link><Link to="/track-order">Order Tracking</Link></div>
+        <div><h4>Help</h4><Link to="/education">Diamond Education</Link><Link to="/ring-size-guide">Ring Size Guide</Link><Link to="/faq">FAQs</Link><Link to="/contact">Contact Us</Link><Link to="/about">About Us</Link></div>
       </div>
       <div className="container footer-legal">
         <span>© 2026 DIAMORA PTY LTD · ABN to be confirmed · Prices in AUD incl. GST · Nothing here limits your rights under the Australian Consumer Law.</span>
-        <span>Sample photography: Unsplash</span>
+        <span className="legal-links"><Link to="/policies/terms">Terms</Link><Link to="/policies/privacy">Privacy</Link><Link to="/policies/returns">Returns</Link></span>
       </div>
     </footer>
   );

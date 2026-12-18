@@ -12,6 +12,7 @@ import Product from './pages/Product.jsx';
 import Search from './pages/Search.jsx';
 import Wishlist from './pages/Wishlist.jsx';
 import Account from './pages/Account.jsx';
+import { About, Contact, Faq, Education, SizeGuide, TrackOrder, Policy } from './pages/Info.jsx';
 import Checkout from './pages/Checkout.jsx';
 import OrderConfirmed from './pages/OrderConfirmed.jsx';
 const Admin = lazy(() => import('./admin/Admin.jsx'));
@@ -47,6 +48,13 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           <Route path="/product/:slug" element={<Product />} />
           <Route path="/search" element={<Search />} />
           <Route path="/account" element={<Account />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/faq" element={<Faq />} />
+          <Route path="/education" element={<Education />} />
+          <Route path="/ring-size-guide" element={<SizeGuide />} />
+          <Route path="/track-order" element={<TrackOrder />} />
+          <Route path="/policies/:slug" element={<Policy />} />
           <Route path="/wishlist" element={<Wishlist />} />
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/order/:id" element={<OrderConfirmed />} />

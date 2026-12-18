@@ -24,7 +24,9 @@ const sessions = new Map(); // token -> user id (in memory; use a session store 
 
 /* ---------------- Public: catalogue ---------------- */
 app.get('/api/products', (req, res) => {
-  const { category, shape, origin, metal, stock, maxPrice, sort, q } = req.query;
+  const { category, shape, origin, metal, stock, maxPrice, sort, q, style, price } = req.query;
+  const [pMin, pMax] = String(price || '').split('-').map((n) => (n === '' || n === undefined ? null : Number(n)));
+  const styleKey = (s) => String(s || '').toLowerCase().replace(/\s+/g, '-');
   const terms = (q || '').toLowerCase().split(/\s+/).filter(Boolean);
   const hay = (p) => `${p.name} ${p.category} ${p.shape} ${p.style} ${p.origin === 'lab' ? 'lab-grown lab' : p.origin} ${p.metal} gold diamond ring`.toLowerCase();
   let list = db().products.filter(
@@ -33,10 +35,12 @@ app.get('/api/products', (req, res) => {
       terms.every((t) => hay(p).includes(t.replace(/s$/, ''))) &&
       (!category || p.category === category) &&
       (!shape || p.shape === shape) &&
+      (!style || styleKey(p.style) === style) &&
       (!origin || p.origin === origin || (p.stoneChoice && origin !== 'none')) &&
       (!metal || p.metals.includes(metal)) &&
       (!stock || p.stock === stock) &&
-      (!maxPrice || p.price <= Number(maxPrice))
+      (!maxPrice || p.price <= Number(maxPrice)) &&
+      (!price || ((pMin == null || p.price >= pMin) && (pMax == null || p.price < pMax)))
   );
   list = list.map(decorate);
   if (req.query.sale) list = list.filter((p) => p.promo);
@@ -165,6 +169,15 @@ function reduceStock(order) {
     if (p && p.stock === 'ready' && (!p.stoneChoice || l.stone === p.origin)) p.inventory = Math.max(0, (p.inventory || 0) - l.qty);
   }
 }
+
+// Guest order tracking: needs both the order number and the checkout email.
+app.post('/api/orders/track', (req, res) => {
+  const id = String(req.body?.id || '').trim().toUpperCase(), email = String(req.body?.email || '').trim().toLowerCase();
+  const o = db().orders.find((x) => x.id === id && x.customer.email.toLowerCase() === email);
+  if (!o) return res.status(404).json({ error: 'We couldn’t find an order with that number and email.' });
+  const { createdAt, status, items, total, tracking } = o;
+  res.json({ id: o.id, createdAt, status, total, tracking, items: items.map(({ name, metal, purity, size, stone }) => ({ name, metal, purity, size, stone })) });
+});
 
 app.get('/api/orders/:id', async (req, res) => {
   const o = db().orders.find((x) => x.id === req.params.id);

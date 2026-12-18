@@ -10,6 +10,23 @@ const P = {
   radiant: <path d="M8 3h8l3 3v12l-3 3H8l-3-3V6z M8 3l4 4 4-4 M8 21l4-4 4 4" />,
 };
 
+// Side-view ring silhouettes for the Style filter.
+const ST = {
+  solitaire: <><path d="M2 14h7M15 14h7" /><circle cx="12" cy="13" r="3" /></>,
+  'side-accent': <><path d="M2 14h3M19 14h3" /><circle cx="12" cy="13" r="2.8" /><circle cx="7" cy="14" r="1.3" /><circle cx="17" cy="14" r="1.3" /></>,
+  halo: <><path d="M2 14h5.5M16.5 14h5.5" /><circle cx="12" cy="13" r="4.5" /><circle cx="12" cy="13" r="2.2" /></>,
+  'hidden-halo': <><path d="M2 16h20" /><path d="M9 16l1-4h4l1 4" /><path d="M9.5 9.5h5l-2.5-3z" /></>,
+  trilogy: <><path d="M2 14h3M19 14h3" /><circle cx="12" cy="13" r="2.8" /><circle cx="7.2" cy="13.5" r="2" /><circle cx="16.8" cy="13.5" r="2" /></>,
+  cluster: <><path d="M2 14h6M16 14h6" /><circle cx="12" cy="13" r="1.6" /><circle cx="9.6" cy="12" r="1.3" /><circle cx="14.4" cy="12" r="1.3" /><circle cx="10.2" cy="15.2" r="1.3" /><circle cx="13.8" cy="15.2" r="1.3" /></>,
+};
+export function StyleIcon({ style, size = 34 }) {
+  return (
+    <svg width={size} height={Math.round(size * 0.6)} viewBox="0 4 24 14" fill="none" stroke="currentColor" strokeWidth="1.1" aria-hidden="true">
+      {ST[style] || ST.solitaire}
+    </svg>
+  );
+}
+
 export function ShapeIcon({ shape, size = 18 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">

@@ -1,16 +1,18 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import ProductCard from '../components/ProductCard.jsx';
-import { ShapeIcon } from '../components/Icons.jsx';
+import { ShapeIcon, StyleIcon } from '../components/Icons.jsx';
 import { IMG, img } from '../images.js';
 
 const SHAPES = ['round', 'oval', 'emerald', 'pear', 'princess', 'cushion', 'marquise', 'radiant'];
+export const STYLES = [['solitaire', 'Solitaire'], ['side-accent', 'Side stone'], ['halo', 'Halo'], ['hidden-halo', 'Hidden halo'], ['trilogy', 'Trilogy'], ['cluster', 'Cluster']];
 const FILTERS = {
+  style: ['Style', STYLES],
   origin: ['Stone type', [['lab', 'Lab-created'], ['natural', 'Natural']]],
   shape: ['Shape', SHAPES.map((s) => [s, s[0].toUpperCase() + s.slice(1)])],
   metal: ['Metal', [['yellow', 'Yellow gold'], ['white', 'White gold'], ['rose', 'Rose gold']]],
   stock: ['Availability', [['ready', 'Ready to ship'], ['made', 'Made to order']]],
-  maxPrice: ['Price', [['1500', 'Under $1,500'], ['2500', 'Under $2,500'], ['4000', 'Under $4,000']]],
+  price: ['Price', [['0-1500', 'Under $1,500'], ['0-2500', 'Under $2,500'], ['2500-3500', '$2,500 – $3,500'], ['3500-5000', '$3,500 – $5,000'], ['5000-', '$5,000 +']]],
 };
 const META = {
   engagement: ['Engagement Rings', 'Certified lab-grown and natural diamonds, handcrafted in solid gold.', IMG.hand],
@@ -88,12 +90,12 @@ export default function Shop() {
           <div className={`drawer-backdrop ${drawer ? 'open' : ''} only-sm`} onClick={() => setDrawer(false)} />
           <aside className={`filters ${drawer ? 'open' : ''}`}>
             <div className="drawer-head"><strong>Filters</strong><button className="icon-btn" onClick={() => setDrawer(false)} aria-label="Close filters">✕</button></div>
-            {Object.entries(FILTERS).map(([key, [legend, opts]]) => (
-              <fieldset key={key}>
+            {Object.entries(FILTERS).filter(([key]) => key !== 'style' || ['engagement', 'wedding'].includes(category)).map(([key, [legend, opts]]) => (
+              <fieldset key={key} className={key === 'style' ? 'style-filter' : ''}>
                 <legend>{legend}</legend>
                 {opts.map(([v, label]) => (
                   <label key={v} className="check">
-                    <input type="checkbox" checked={params.get(key) === v} onChange={() => toggle(key, v)} /> {label}
+                    <input type="checkbox" checked={params.get(key) === v} onChange={() => toggle(key, v)} /> {key === 'style' && <StyleIcon style={v} />}{label}
                   </label>
                 ))}
               </fieldset>

@@ -119,7 +119,7 @@ export default function Product() {
           </div>
           {isRing && (
             <div className="opt">
-              <div className="opt-row"><label className="opt-label" htmlFor="size">Australian ring size</label><a href="#" className="link small">Size guide</a></div>
+              <div className="opt-row"><label className="opt-label" htmlFor="size">Australian ring size</label><Link to="/ring-size-guide" className="link small">Size guide</Link></div>
               <div className="sizes">
                 {SIZES.map((s) => <button key={s} className={`pill ${size === s ? 'on' : ''}`} onClick={() => setSize(s)}>{s}</button>)}
               </div>
@@ -145,7 +145,7 @@ export default function Product() {
               {p.carat > 0 && <><dt>Diamond</dt><dd>{p.carat.toFixed(2)}ct {p.shape}, {p.colour} colour, {p.clarity} clarity</dd></>}
               <dt>Stone type</dt><dd>{p.origin === 'none' ? 'Solid gold' : `${STONE_NAME[stone]} diamond`}</dd>
               <dt>Style</dt><dd>{p.style}</dd>
-              <dt>Certificate</dt><dd>{p.report}{p.origin !== 'none' && <> — <a href="#" className="link">view report</a></>}</dd>
+              <dt>Certificate</dt><dd>{p.report}</dd>
             </dl>
           </Accordion>
           <Accordion title="Delivery & returns"><p>Free insured express delivery Australia-wide. 30-day change-of-mind returns on eligible items. Your Australian Consumer Law rights are not affected.</p></Accordion>
