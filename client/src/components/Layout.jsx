@@ -10,6 +10,10 @@ import { IMG } from '../images.js';
 const ENG = '/shop/engagement';
 const ENG_STYLES = [['solitaire', 'Solitaire', 'Timeless single stone'], ['halo', 'Halo', 'A frame of light'], ['hidden-halo', 'Hidden halo', 'A secret sparkle'], ['side-accent', 'Side Accent', 'Diamonds down the band'], ['trilogy', 'Trilogy', 'Past, present, future'], ['cluster', 'Cluster', 'Petals of brilliance'], ['unique', 'Unique', 'One-of-a-kind designs'], ['toi-et-moi', 'Toi et Moi', 'Two stones, one story'], ['bridal-set', 'Bridal Set', 'Ring and band, matched'], ['mens', 'Men’s', 'Bold, modern bands'], ['gemstone', 'Gemstone', 'A splash of colour']];
 const ENG_METALS = [['yellow', 'Yellow gold'], ['white', 'White gold'], ['rose', 'Rose gold'], ['mixed', 'Mixed metal']];
+const WED = '/shop/wedding';
+const WED_WOMEN = [['classic', 'Classic', 'Polished and timeless'], ['pave', 'Pavé', 'Sparkle across the top'], ['eternity', 'Eternity', 'Diamonds all the way round'], ['curved', 'Curved', 'Hugs your engagement ring']];
+const WED_MEN = [['mens-classic', 'Classic', 'Comfort-fit court band'], ['mens-textured', 'Textured', 'Brushed and hammered'], ['mens-diamond', 'Diamond', 'A flush-set diamond']];
+const FJ_CATS = [['Earrings', '/shop/earrings', [['Studs', 'studs'], ['Drops', 'drops'], ['Hoops', 'hoops']]], ['Necklaces', '/shop/necklaces', [['Pendants', 'pendant'], ['Bar necklaces', 'bar']]], ['Bracelets', '/shop/bracelets', [['Tennis bracelets', 'tennis']]]];
 export const ENG_PRICES = [['0-2500', 'Under $2,500'], ['2500-3500', '$2,500 – $3,500'], ['3500-5000', '$3,500 – $5,000'], ['5000-', '$5,000 +']];
 const MENU = [
   { label: 'Home', to: '/' },
@@ -27,16 +31,16 @@ const MENU = [
     feature: { img: IMG.hand, title: 'Ready to Ship', text: 'Real stock in Australia, dispatched in 1–2 days.', to: `${ENG}?stock=ready` },
   },
   {
-    label: 'Wedding Rings', to: '/shop/wedding',
+    label: 'Wedding Rings', to: '/shop/wedding', rich: 'wedding',
     cols: [
-      { title: 'Women', links: [['Classic bands', '/shop/wedding'], ['Pavé & diamond bands', '/shop/wedding'], ['Eternity rings', '/shop/wedding'], ['Curved & contour', '/shop/wedding']] },
-      { title: 'Men', links: [['Classic bands', '/shop/wedding'], ['Textured bands', '/shop/wedding'], ['Diamond bands', '/shop/wedding']] },
+      { title: 'Women', links: WED_WOMEN.map(([k, l]) => [l, `${WED}?style=${k}`]) },
+      { title: 'Men', links: WED_MEN.map(([k, l]) => [l, `${WED}?style=${k}`]) },
       { title: 'Help', links: [['Wedding Ring Guidance', '/guides/wedding-rings'], ['Find a matching band', '/guides/wedding-rings/matching-band-to-engagement-ring'], ['Ring size guide', '/ring-size-guide'], ['Metal guide', '/guides/wedding-rings/gold-for-wedding-bands']] },
     ],
     feature: { img: IMG.bands, title: 'Wedding Ring Guidance', text: 'Styles, widths, matching and fit — explained.', to: '/guides/wedding-rings' },
   },
   {
-    label: 'Diamonds', to: ENG,
+    label: 'Diamonds', to: ENG, rich: 'diamonds',
     cols: [
       { title: 'Shop Diamonds', links: [['Lab-grown diamonds', `${ENG}?origin=lab`], ['Natural diamonds', `${ENG}?origin=natural`], ['Certified (IGI / GIA)', ENG]] },
       { title: 'Shop by Shape', shapes: true },
@@ -45,7 +49,7 @@ const MENU = [
     feature: { img: IMG.loose, title: 'Know your diamond', text: 'Every centre stone graded and clearly disclosed.', to: ENG },
   },
   {
-    label: 'Fine Jewellery', to: '/shop/earrings',
+    label: 'Fine Jewellery', to: '/shop/earrings', rich: 'jewellery',
     cols: [
       { title: 'Categories', links: [['Earrings', '/shop/earrings'], ['Necklaces & pendants', '/shop/necklaces'], ['Bracelets', '/shop/bracelets'], ['Wedding & anniversary', '/shop/wedding']] },
       { title: 'Popular', links: [['Diamond studs', '/shop/earrings'], ['Tennis bracelets', '/shop/bracelets'], ['Solitaire pendants', '/shop/necklaces']] },
@@ -73,15 +77,17 @@ function EngagementPanel({ onNav, best }) {
   return (
     <div className="mega mega-eng">
       <div className="container">
-        <div className="eng-grid">
+        <div className="eng-grid g-eng">
           <div className="eng-col">
             <h5>Style</h5>
+            <div className="eng-style-grid">
             {ENG_STYLES.map(([k, l, sub]) => (
               <Link key={k} to={`${ENG}?style=${k}`} onClick={onNav} className="eng-style">
                 <span className="eng-ico"><StyleIcon style={k} size={30} /></span>
                 <span><b>{l}</b><small>{sub}</small></span>
               </Link>
             ))}
+            </div>
           </div>
 
           <div className="eng-col">
@@ -158,8 +164,101 @@ function EngagementPanel({ onNav, best }) {
   );
 }
 
+/* Shared pieces for the rich panels */
+function Bar({ all, links, onNav }) {
+  return (
+    <div className="eng-bar"><div className="container">
+      <Link to={all[1]} onClick={onNav} className="eng-all">{all[0]} →</Link>
+      <span>{links.map(([l, to]) => <Link key={to} to={to} onClick={onNav}>{l}</Link>)}</span>
+    </div></div>
+  );
+}
+function Cards({ cards, onNav }) {
+  return (
+    <div className="eng-cards">
+      {cards.map(([image, small, title, to], i) => (
+        <Link key={title} to={to} onClick={onNav} className={`eng-card ${i === 0 ? 'big' : ''}`}>
+          <img src={img(image, i === 0 ? 600 : 400, i === 0 ? 640 : 300)} alt="" loading="lazy" />
+          <span className="eng-card-txt">{small && <small>{small}</small>}<b>{title}</b></span>
+        </Link>
+      ))}
+    </div>
+  );
+}
+const Styles = ({ list, base, onNav }) => list.map(([k, l, sub]) => (
+  <Link key={k} to={`${base}?style=${k}`} onClick={onNav} className="eng-style">
+    <span className="eng-ico"><StyleIcon style={k} size={30} /></span><span><b>{l}</b><small>{sub}</small></span>
+  </Link>
+));
+const Metals = ({ base, onNav }) => (
+  <div className="eng-metals">{ENG_METALS.map(([k, l]) => <Link key={k} to={`${base}?metal=${k}`} onClick={onNav} title={l}><i className={`sw ${k[0]}`} /><span>{l.split(' ')[0]}</span></Link>)}</div>
+);
+
+function WeddingPanel({ onNav }) {
+  return (
+    <div className="mega mega-eng"><div className="container"><div className="eng-grid g-wed">
+      <div className="eng-col"><h5>Women’s bands</h5><Styles list={WED_WOMEN} base={WED} onNav={onNav} /></div>
+      <div className="eng-col"><h5>Men’s bands</h5><Styles list={WED_MEN} base={WED} onNav={onNav} />
+        <h5 className="mt">Metal</h5><Metals base={WED} onNav={onNav} /></div>
+      <div className="eng-col"><h5>Find your band</h5>
+        <Link to="/guides/wedding-rings/matching-band-to-engagement-ring" onClick={onNav} className="eng-stone"><i className="gem natural" /><span><b>Match my engagement ring</b><small>Bands that sit flush</small></span></Link>
+        <Link to={`${WED}?stock=ready`} onClick={onNav} className="eng-stone"><i className="gem lab" /><span><b>Ready to ship</b><small>Dispatched in 1–2 days</small></span></Link>
+        <h5 className="mt">Price</h5>
+        {[['0-1000', 'Under $1,000'], ['1000-2000', '$1,000 – $2,000'], ['2000-', '$2,000 +']].map(([k, l]) => <Link key={k} to={`${WED}?price=${k}`} onClick={onNav} className="eng-price">{l}</Link>)}
+      </div>
+      <Cards onNav={onNav} cards={[[IMG.bandsRoses, 'Made to match', 'Wedding Rings', WED], [IMG.bands, 'Step by step', 'Wedding Ring Guidance', '/guides/wedding-rings'], [IMG.couple, 'Personalise', 'Engraving Ideas', '/guides/wedding-rings/engraving-ideas']]} />
+    </div></div>
+    <Bar onNav={onNav} all={['Shop all wedding rings', WED]} links={[['◇ Wedding ring guidance', '/guides/wedding-rings'], ['◯ Ring size guide', '/ring-size-guide'], ['◇ Book a consultation', '/#consult']]} /></div>
+  );
+}
+
+function DiamondsPanel({ onNav }) {
+  return (
+    <div className="mega mega-eng"><div className="container"><div className="eng-grid g-dia">
+      <div className="eng-col"><h5>Diamond type</h5>
+        <Link to={`${ENG}?origin=lab`} onClick={onNav} className="eng-stone"><i className="gem lab" /><span><b>Lab-created diamonds</b><small>Same sparkle, kinder price</small></span></Link>
+        <Link to={`${ENG}?origin=natural`} onClick={onNav} className="eng-stone"><i className="gem natural" /><span><b>Natural diamonds</b><small>Formed over a billion years</small></span></Link>
+        <h5 className="mt">Certified by</h5>
+        <div className="eng-badges"><span>IGI</span><span>GIA</span></div>
+        <small className="eng-note">Every centre stone graded and disclosed</small>
+      </div>
+      <div className="eng-col"><h5>Shape</h5>
+        <div className="eng-shapes">{SHAPE_LIST.map((k) => <Link key={k} to={`${ENG}?shape=${k}`} onClick={onNav}><ShapeIcon shape={k} size={30} /><span>{k}</span></Link>)}</div>
+      </div>
+      <div className="eng-col"><h5>Learn</h5>
+        {[['The 4Cs explained', '/education'], ['Lab vs natural', '/guides/engagement-rings/lab-created-vs-natural-diamonds'], ['Best shape for your hand', '/guides/engagement-rings/diamond-shapes-for-your-hand'], ['Diamond FAQs', '/faq']].map(([l, to]) => <Link key={to} to={to} onClick={onNav} className="eng-price">{l}</Link>)}
+      </div>
+      <Cards onNav={onNav} cards={[[IMG.looseShapes, 'Graded & certified', 'Shop Diamonds', ENG], [IMG.loose, 'Explained', 'Lab vs Natural', '/education#lab-vs-natural'], [IMG.heroRing, 'Buying guide', 'The 4Cs', '/education']]} />
+    </div></div>
+    <Bar onNav={onNav} all={['Shop all diamond rings', ENG]} links={[['◇ Diamond education', '/education'], ['↺ Lifetime buyback', '/policies/buyback'], ['◇ Book a consultation', '/#consult']]} /></div>
+  );
+}
+
+function JewelleryPanel({ onNav }) {
+  return (
+    <div className="mega mega-eng"><div className="container"><div className="eng-grid g-fj">
+      {FJ_CATS.map(([c, to, subs]) => (
+        <div key={c} className="eng-col">
+          <Link to={to} onClick={onNav} className="fj-head"><img src={img(IMG.cat[c], 300, 200)} alt="" loading="lazy" /><b>{c}</b></Link>
+          {subs.map(([l, k]) => <Link key={k} to={`${to}?style=${k}`} onClick={onNav} className="eng-price">{l}</Link>)}
+          <Link to={to} onClick={onNav} className="eng-mini">Shop all {c.toLowerCase()} →</Link>
+        </div>
+      ))}
+      <div className="eng-col"><h5>Metal</h5><Metals base="/shop/earrings" onNav={onNav} />
+        <h5 className="mt">Gifts by price</h5>
+        {[['Under $1,500', '/shop/earrings?price=0-1500'], ['$1,500 – $3,000', '/shop/necklaces?price=1500-3000'], ['$3,000 +', '/shop/bracelets?price=3000-']].map(([l, to]) => <Link key={l} to={to} onClick={onNav} className="eng-price">{l}</Link>)}
+      </div>
+      <Cards onNav={onNav} cards={[[IMG.necklaceModel, 'Everyday brilliance', 'Fine Jewellery', '/shop/necklaces'], [IMG.gift, 'Ready to gift', 'Gift Ideas', '/shop/earrings?stock=ready'], [IMG.cat.Bracelets, 'Bestseller', 'Tennis Bracelet', '/shop/bracelets']]} />
+    </div></div>
+    <Bar onNav={onNav} all={['Shop all fine jewellery', '/shop/earrings']} links={[['↺ 30-day returns', '/policies/returns'], ['◇ Free insured delivery', '/policies/shipping'], ['◇ Book a consultation', '/#consult']]} /></div>
+  );
+}
+
 function MegaPanel({ item, onNav, best }) {
-  if (item.rich) return <EngagementPanel onNav={onNav} best={best} />;
+  if (item.rich === true) return <EngagementPanel onNav={onNav} best={best} />;
+  if (item.rich === 'wedding') return <WeddingPanel onNav={onNav} />;
+  if (item.rich === 'diamonds') return <DiamondsPanel onNav={onNav} />;
+  if (item.rich === 'jewellery') return <JewelleryPanel onNav={onNav} />;
   return (
     <div className="mega">
       <div className="container mega-grid">

@@ -5,6 +5,7 @@ import { ShapeIcon, StyleIcon } from '../components/Icons.jsx';
 import { IMG, img } from '../images.js';
 
 const SHAPES = ['round', 'oval', 'emerald', 'pear', 'princess', 'cushion', 'marquise', 'radiant'];
+export const WED_STYLES = [['classic', 'Classic'], ['pave', 'Pavé'], ['eternity', 'Eternity'], ['curved', 'Curved'], ['mens-classic', 'Men’s classic'], ['mens-textured', 'Men’s textured'], ['mens-diamond', 'Men’s diamond']];
 export const STYLES = [['solitaire', 'Solitaire'], ['halo', 'Halo'], ['side-accent', 'Side Accent'], ['unique', 'Unique'], ['toi-et-moi', 'Toi et Moi'], ['trilogy', 'Trilogy'], ['bridal-set', 'Bridal Set'], ['hidden-halo', 'Hidden Halo'], ['cluster', 'Cluster'], ['mens', 'Men’s'], ['gemstone', 'Gemstone']];
 const FILTERS = {
   style: ['Style', STYLES],
@@ -90,7 +91,7 @@ export default function Shop() {
           <div className={`drawer-backdrop ${drawer ? 'open' : ''} only-sm`} onClick={() => setDrawer(false)} />
           <aside className={`filters ${drawer ? 'open' : ''}`}>
             <div className="drawer-head"><strong>Filters</strong><button className="icon-btn" onClick={() => setDrawer(false)} aria-label="Close filters">✕</button></div>
-            {Object.entries(FILTERS).filter(([key]) => key !== 'style' || ['engagement', 'wedding'].includes(category)).map(([key, [legend, opts]]) => (
+            {Object.entries(FILTERS).filter(([key]) => key !== 'style' || ['engagement', 'wedding'].includes(category)).map(([key, [legend, base]]) => [key, [legend, key === 'style' && category === 'wedding' ? WED_STYLES : base]]).map(([key, [legend, opts]]) => (
               <fieldset key={key} className={key === 'style' ? 'style-filter' : ''}>
                 <legend>{legend}</legend>
                 {opts.map(([v, label]) => (

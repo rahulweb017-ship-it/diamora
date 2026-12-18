@@ -22,6 +22,13 @@ const ST = {
   mens: <><rect x="2" y="11.5" width="20" height="5" rx="1" /><path d="M10 14h4" /></>,
   gemstone: <><path d="M2 14h7M15 14h7" /><circle cx="12" cy="13" r="3" fill="#7d9bd6" stroke="#4a6bb0" /></>,
   'toi-et-moi': <><path d="M2 14h5M17 14h5" /><circle cx="9.5" cy="12" r="2.6" /><path d="M14.5 9.2l2.2 3-2.2 3-2.2-3z" /></>,
+  classic: <><rect x="2" y="11" width="20" height="4" rx="2" /></>,
+  pave: <><rect x="2" y="11" width="20" height="4" rx="2" /><path d="M6 13h.01M9 13h.01M12 13h.01M15 13h.01M18 13h.01" strokeWidth="1.8" strokeLinecap="round" /></>,
+  eternity: <><ellipse cx="12" cy="13" rx="10" ry="3.2" /><path d="M4 13h.01M8 15.5h.01M12 16.2h.01M16 15.5h.01M20 13h.01" strokeWidth="1.8" strokeLinecap="round" /></>,
+  curved: <><path d="M2 12h6c1.5 0 2.5 2.2 4 2.2s2.5-2.2 4-2.2h6M2 15.5h6c1.5 0 2.5 2.2 4 2.2s2.5-2.2 4-2.2h6" /></>,
+  'mens-classic': <><rect x="2" y="10" width="20" height="6" rx="1.2" /></>,
+  'mens-textured': <><rect x="2" y="10" width="20" height="6" rx="1.2" /><path d="M5 10v6M8 10v6M11 10v6M14 10v6M17 10v6M20 10v6" strokeWidth=".6" /></>,
+  'mens-diamond': <><rect x="2" y="10" width="20" height="6" rx="1.2" /><path d="M12 11.3l1.6 1.7-1.6 1.7-1.6-1.7z" /></>,
   cluster: <><path d="M2 14h6M16 14h6" /><circle cx="12" cy="13" r="1.6" /><circle cx="9.6" cy="12" r="1.3" /><circle cx="14.4" cy="12" r="1.3" /><circle cx="10.2" cy="15.2" r="1.3" /><circle cx="13.8" cy="15.2" r="1.3" /></>,
 };
 export function StyleIcon({ style, size = 34 }) {

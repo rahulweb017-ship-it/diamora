@@ -802,3 +802,34 @@ select { font: inherit; font-size: 13px; padding: 11px 14px; border: 1px solid v
 /* Mixed metal (two-tone) swatch */
 .sw.m { background: conic-gradient(from 200deg, #EED9A4 0 33%, #e9e9e9 33% 66%, #F2CDBB 66% 100%); }
 .eng-metals { gap: 12px; }
+/* Rich panels: wedding, diamonds, fine jewellery */
+.eng-grid.g-wed { grid-template-columns: 1.1fr 1.1fr 1fr 1.75fr; }
+.eng-grid.g-dia { grid-template-columns: 1.1fr 1.2fr .95fr 1.75fr; }
+.eng-grid.g-fj { grid-template-columns: 1fr 1fr 1fr .95fr 1.75fr; }
+.eng-badges { display: flex; gap: 8px; }
+.eng-badges span { padding: 6px 14px; border: 1px solid var(--line); border-radius: 4px; font-size: 12px; font-weight: 600; letter-spacing: .1em; }
+.fj-head { display: block; margin-bottom: 8px; }
+.fj-head img { width: 100%; aspect-ratio: 3/2; object-fit: cover; border-radius: 4px; transition: transform .5s; }
+.fj-head:hover img { transform: scale(1.03); }
+.fj-head b { display: block; font-family: var(--serif); font-weight: 500; font-size: 21px; margin: 8px 0 2px; color: var(--charcoal); }
+@media (max-width: 1280px) {
+  .eng-grid.g-wed, .eng-grid.g-dia { grid-template-columns: repeat(3, 1fr); }
+  .eng-grid.g-fj { grid-template-columns: repeat(4, 1fr); }
+}
+/* Engagement panel: styles in two columns so the menu fits laptop screens */
+.eng-grid.g-eng { grid-template-columns: 2.1fr .95fr 1.05fr .8fr 1.45fr; gap: 26px; }
+.eng-style-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.eng-style { grid-template-columns: 40px 1fr; gap: 8px; padding: 4px 4px 4px 0; }
+.eng-ico { width: 40px; height: 30px; }
+.eng-grid { padding: 24px 0 22px; }
+/* Safety net: a menu taller than the screen scrolls inside itself */
+.mega { max-height: calc(100vh - 190px); max-height: calc(100dvh - 190px); overflow-y: auto; overscroll-behavior: contain; }
+@media (max-width: 1280px) {
+  .eng-grid.g-eng { grid-template-columns: 2fr 1fr 1.1fr .9fr; }
+}
+@media (max-width: 1500px) and (min-width: 1281px) {
+  .eng-grid.g-eng { grid-template-columns: 1.9fr .9fr 1.15fr .8fr 1.15fr; gap: 22px; }
+  .eng-shapes a { padding: 5px 4px; gap: 6px; font-size: 13px; }
+  .eng-card-txt b { font-size: 16px; } .eng-card.big .eng-card-txt b { font-size: 19px; }
+}
+@media (max-width: 1280px) { .mega-eng .eng-cards { display: none; } }

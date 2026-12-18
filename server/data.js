@@ -23,15 +23,20 @@ const rings = [
 ];
 
 const other = [
-  ['The Halo Studs', 'earrings', 'round', 1.0, 'lab', 1290, 'ready', '1769151591224-2eee6793b885', 'yellow'],
-  ['The Bezel Studs', 'earrings', 'round', 0.8, 'lab', 990, 'ready', '1787520309842-6a8e4b7cdd7f', 'yellow'],
-  ['The Cascade Drops', 'earrings', 'pear', 2.4, 'lab', 2890, 'made', '1782224743942-fbe4cdf2ce6b', 'white'],
-  ['The Laurel Hoops', 'earrings', 'marquise', 1.6, 'lab', 1990, 'made', '1693212793204-bcea856c75fe', 'white'],
-  ['The Cushion Pendant', 'necklaces', 'cushion', 1.2, 'lab', 1690, 'ready', '1589128777073-263566ae5e4d', 'white'],
-  ['The Baguette Bar', 'necklaces', 'emerald', 0.6, 'lab', 1390, 'made', '1771515411694-57fb626159d1', 'yellow'],
-  ['The Tennis Bracelet', 'bracelets', 'round', 5.0, 'lab', 4290, 'ready', '1705575518997-82a71bcc75a2', 'white'],
-  ['The Classic Band', 'wedding', 'round', 0, 'none', 890, 'ready', '1622398925373-3f91b1e275f5', 'yellow'],
-  ['The Pavé Band', 'wedding', 'round', 0.5, 'lab', 1490, 'made', '1562249004-1f7289c19c49', 'white'],
+  ['The Halo Studs', 'earrings', 'round', 1.0, 'lab', 1290, 'ready', '1769151591224-2eee6793b885', 'yellow', 'Studs'],
+  ['The Bezel Studs', 'earrings', 'round', 0.8, 'lab', 990, 'ready', '1787520309842-6a8e4b7cdd7f', 'yellow', 'Studs'],
+  ['The Cascade Drops', 'earrings', 'pear', 2.4, 'lab', 2890, 'made', '1782224743942-fbe4cdf2ce6b', 'white', 'Drops'],
+  ['The Laurel Hoops', 'earrings', 'marquise', 1.6, 'lab', 1990, 'made', '1693212793204-bcea856c75fe', 'white', 'Hoops'],
+  ['The Cushion Pendant', 'necklaces', 'cushion', 1.2, 'lab', 1690, 'ready', '1589128777073-263566ae5e4d', 'white', 'Pendant'],
+  ['The Baguette Bar', 'necklaces', 'emerald', 0.6, 'lab', 1390, 'made', '1771515411694-57fb626159d1', 'yellow', 'Bar'],
+  ['The Tennis Bracelet', 'bracelets', 'round', 5.0, 'lab', 4290, 'ready', '1705575518997-82a71bcc75a2', 'white', 'Tennis'],
+  ['The Classic Band', 'wedding', 'round', 0, 'none', 890, 'ready', '1622398925373-3f91b1e275f5', 'yellow', 'Classic'],
+  ['The Pavé Band', 'wedding', 'round', 0.5, 'lab', 1490, 'made', '1562249004-1f7289c19c49', 'white', 'Pave'],
+  ['The Infinity Eternity', 'wedding', 'round', 1.5, 'lab', 2490, 'made', '1606800052052-a08af7148866', 'white', 'Eternity'],
+  ['The Contour Band', 'wedding', 'round', 0.3, 'lab', 1190, 'ready', '1605100804567-1ffe942b5cd6', 'rose', 'Curved'],
+  ['The Harbour Band', 'wedding', 'round', 0, 'none', 1290, 'ready', '1622398925373-3f91b1e275f5', 'yellow', 'Mens Classic'],
+  ['The Ridge Band', 'wedding', 'round', 0, 'none', 1390, 'made', '1606800052052-a08af7148866', 'white', 'Mens Textured'],
+  ['The Meridian Band', 'wedding', 'round', 0.2, 'lab', 1790, 'made', '1607703829739-c05b7beddf60', 'white', 'Mens Diamond'],
 ];
 
 const slug = (n) => n.toLowerCase().replace(/^the /, '').replace(/\s+/g, '-');
@@ -45,9 +50,9 @@ export const products = [
     gallery: [U(img), HAND, BOX],
     description: `A ${carat.toFixed(2)}ct ${shape} centre diamond — lab-created or natural, your choice — in a refined ${style.toLowerCase()} setting, handcrafted with care.`,
   })),
-  ...other.map(([name, category, shape, carat, origin, price, stock, img, metal], i) => ({
+  ...other.map(([name, category, shape, carat, origin, price, stock, img, metal, style], i) => ({
     name, category, shape, carat, origin, price, stock, metal,
-    style: category === 'wedding' ? 'Band' : 'Fine jewellery',
+    style: style || (category === 'wedding' ? 'Band' : 'Fine jewellery'),
     colour: 'F', clarity: 'VS1',
     sku: `DIA-FJ-${String(i + 1).padStart(4, '0')}`,
     image: U(img),
