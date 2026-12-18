@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { ENG_STYLES } from '../components/Layout.jsx';
 import { ShapeIcon, StyleIcon } from '../components/Icons.jsx';
 import { aud } from '../components/ProductCard.jsx';
+import RingPreview from '../components/RingPreview.jsx';
 import { IMG, img } from '../images.js';
 
 // Design Your Own: four steps (setting, diamond, metal, review). The price is an
@@ -24,6 +25,15 @@ export default function DesignYourOwn() {
     origin: params.get('origin') || 'lab', carat: 1.0, metal: 'yellow', purity: '14K',
   });
   const set = (k) => (v) => setD((x) => ({ ...x, [k]: v }));
+  const [rings, setRings] = useState([]);
+  const [view, setView] = useState('photo');
+  useEffect(() => { fetch('/api/products?category=engagement').then((r) => r.json()).then((x) => setRings(x.items)).catch(() => {}); }, []);
+  // Closest real ring in the collection: setting counts most, then shape, then metal.
+  const match = useMemo(() => {
+    const key = (s) => String(s || '').toLowerCase().replace(/['’]/g, '').replace(/\s+/g, '-');
+    const score = (p) => (key(p.style) === d.setting ? 4 : 0) + (p.shape === d.shape ? 2 : 0) + (p.metal === d.metal ? 1 : 0);
+    return [...rings].sort((a, b) => score(b) - score(a))[0];
+  }, [rings, d.setting, d.shape, d.metal]);
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'smooth' }); }, [step]);
 
   const est = useMemo(() => {
@@ -131,11 +141,23 @@ export default function DesignYourOwn() {
         </section>
 
         <aside className="dyo-summary">
-          <div className="dyo-preview">
-            <ShapeIcon shape={d.shape} size={86} />
-            <StyleIcon style={d.setting} size={120} />
-            <i className={`sw ${METALS.find(([k]) => k === d.metal)[2]}`} />
+          <div className="dyo-views" role="tablist">
+            <button role="tab" aria-selected={view === 'photo'} className={view === 'photo' ? 'on' : ''} onClick={() => setView('photo')}>Photo</button>
+            <button role="tab" aria-selected={view === 'sketch'} className={view === 'sketch' ? 'on' : ''} onClick={() => setView('sketch')}>Your sketch</button>
           </div>
+          {view === 'photo' && match ? (
+            <Link to={`/product/${match.slug}`} className="dyo-photo" title={`See ${match.name}`}>
+              <img key={match.image} src={img(match.image, 640, 640)} alt={match.name} />
+              <span className="dyo-chip">{d.carat.toFixed(2)}ct · {d.purity} {metalName}</span>
+              <small className="dyo-photo-cap">Closest in our collection: <b>{match.name}</b> →</small>
+            </Link>
+          ) : (
+            <div className="dyo-preview">
+              <RingPreview {...d} />
+              <span className="dyo-chip">{d.carat.toFixed(2)}ct · {d.purity} {metalName}</span>
+              <small className="dyo-note">Illustration only</small>
+            </div>
+          )}
           <h4>Your ring</h4>
           <ul>
             <li><span>Setting</span><b>{settingName}</b><button onClick={() => setStep(0)}>Edit</button></li>

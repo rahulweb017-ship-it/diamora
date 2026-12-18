@@ -1191,3 +1191,21 @@ a.ann-side { gap: 7px; }
   .dyo-grid { grid-template-columns: 1fr 1fr; }
   .dyo-preview { height: 130px; }
 }
+/* Live ring preview */
+.dyo-preview { height: auto; padding: 10px 6px 30px; display: block; background: radial-gradient(circle at 50% 38%, #fff 0, #f4efe6 70%); }
+.ring-svg { width: 100%; height: auto; display: block; }
+.ring-svg * { transition: all .35s ease; }
+.ring-spark { animation: twinkle 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes twinkle { 0%, 100% { opacity: 0; } 45%, 55% { opacity: 1; } }
+.dyo-chip { position: absolute; left: 12px; bottom: 10px; font-size: 11.5px; background: #fff; border: 1px solid var(--line); padding: 3px 9px; border-radius: 20px; }
+.dyo-note { position: absolute; right: 12px; bottom: 12px; font-size: 10.5px; color: var(--muted); }
+/* Design Your Own: photo / sketch views */
+.dyo-views { display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 10px; border: 1px solid var(--line); }
+.dyo-views button { padding: 9px; background: #fff; border: 0; cursor: pointer; font: inherit; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.dyo-views button.on { background: var(--charcoal); color: #fff; }
+.dyo-photo { position: relative; display: block; aspect-ratio: 1; overflow: hidden; background: #f4efe6; margin-bottom: 18px; }
+.dyo-photo img { width: 100%; height: 100%; object-fit: cover; animation: fade .4s; transition: transform .6s; }
+.dyo-photo:hover img { transform: scale(1.04); }
+.dyo-photo .dyo-chip { top: 10px; bottom: auto; }
+.dyo-photo-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 12px 10px; background: linear-gradient(transparent, rgba(0,0,0,.6)); color: #fff; font-size: 12px; }
+.dyo-photo-cap b { font-weight: 600; }

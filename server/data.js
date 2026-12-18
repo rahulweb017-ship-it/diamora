@@ -19,6 +19,8 @@ const rings = [
   ['The Duet', 'pear', 1.5, 'lab', 3190, 'made', 'Toi et Moi', 'F', 'VS1', '1589674668791-4889d2bba4c6', 'yellow'],
   ['The Juliet Set', 'round', 1.0, 'lab', 2890, 'ready', 'Bridal set', 'F', 'VS1', '1606800052052-a08af7148866', 'yellow'],
   ['The Atlas', 'round', 0.3, 'lab', 1990, 'made', "Men's", 'G', 'VS2', '1622398925373-3f91b1e275f5', 'white'],
+  ['The Verity', 'emerald', 1.5, 'lab', 2690, 'ready', 'Solitaire', 'E', 'VS1', '1677045419454-e8b201856472', 'white'],
+  ['The Quinn', 'princess', 1.2, 'lab', 2390, 'made', 'Hidden halo', 'F', 'VS1', '1586104195538-050b9f74f58e', 'yellow'],
   ['The Sapphira', 'oval', 1.2, 'natural', 3290, 'made', 'Gemstone', 'F', 'VS1', '1613945407943-59cd755fd69e', 'white'],
 ];
 
