@@ -46,3 +46,25 @@ Admin → **Promotions**: automatic sales with no code needed — percent or fix
 
 ## Stone type (Lab-created / Natural)
 Diamond pieces can offer both stone types. In the product editor, tick "Let customers choose" and set a lab-created and a natural price. The product page shows both options with prices. The default stone is the one held in stock; the other is made to order (3–4 weeks). Natural prices in the sample data are illustrative (about 2.4× the lab price).
+
+## Live demo deployment (diamora.com.au)
+Server: Contabo (`ssh poozari`), aaPanel-managed nginx.
+
+| What | Where |
+|---|---|
+| Code | `/www/wwwroot/diamora` (git clone of this repo) |
+| Settings | `/www/wwwroot/diamora/server/.env` — API_PORT=4100, admin/staff passwords (not in git) |
+| API process | pm2 app `diamora` (`pm2 logs diamora`, `pm2 restart diamora`) |
+| Website files | nginx serves `client/dist`; `/api` and `/uploads` proxy to 127.0.0.1:4100 |
+| nginx config | `/www/server/panel/vhost/nginx/diamora.com.au.conf` (added by hand, not via the aaPanel UI) |
+| SSL | Let's Encrypt via acme.sh, auto-renews |
+
+The demo sends `X-Robots-Tag: noindex` so search engines don't index it before launch.
+The server's global npm registry points elsewhere, so always pass `--registry=https://registry.npmjs.org/`.
+
+Update after pushing to GitHub:
+```
+cd /www/wwwroot/diamora && git pull
+cd server && npm ci --omit=dev --registry=https://registry.npmjs.org/ && pm2 restart diamora
+cd ../client && npm ci --registry=https://registry.npmjs.org/ && npx vite build
+```
