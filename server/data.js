@@ -15,6 +15,11 @@ const rings = [
   ['The Lumen', 'radiant', 2.2, 'lab', 3790, 'ready', 'Halo', 'D', 'VVS1', '1747116404311-55f8d8944e83', 'white'],
   ['The Wren', 'round', 0.9, 'natural', 5490, 'made', 'Side accent', 'G', 'SI1', '1598560917807-1bae44bd2be8', 'yellow'],
   ['The Rosalie', 'round', 1.1, 'lab', 2290, 'ready', 'Trilogy', 'F', 'VS1', '1605100804763-247f67b3557e', 'rose'],
+  ['The Marlowe', 'marquise', 1.0, 'lab', 2690, 'made', 'Unique', 'F', 'VS1', '1773134290548-e86562f13a7f', 'yellow'],
+  ['The Duet', 'pear', 1.5, 'lab', 3190, 'made', 'Toi et Moi', 'F', 'VS1', '1589674668791-4889d2bba4c6', 'yellow'],
+  ['The Juliet Set', 'round', 1.0, 'lab', 2890, 'ready', 'Bridal set', 'F', 'VS1', '1606800052052-a08af7148866', 'yellow'],
+  ['The Atlas', 'round', 0.3, 'lab', 1990, 'made', "Men's", 'G', 'VS2', '1622398925373-3f91b1e275f5', 'white'],
+  ['The Sapphira', 'oval', 1.2, 'natural', 3290, 'made', 'Gemstone', 'F', 'VS1', '1613945407943-59cd755fd69e', 'white'],
 ];
 
 const other = [
@@ -53,7 +58,8 @@ export const products = [
   ...p,
   id: i + 1,
   slug: slug(p.name),
-  metals: ['yellow', 'white', 'rose'],
+  // Two-tone (mixed metal) is offered on selected designs.
+  metals: ['The Seraphine', 'The Marlowe', 'The Juliet Set', 'The Wren', 'The Lumen', 'The Atlas'].includes(p.name) ? ['yellow', 'white', 'rose', 'mixed'] : ['yellow', 'white', 'rose'],
   purity: ['9K', '14K', '18K'],
   dispatch: p.stock === 'ready' ? 'Dispatches in 1–2 business days' : 'Made to order: 3–4 weeks',
   report: p.origin === 'lab' ? 'IGI report' : p.origin === 'natural' ? 'GIA report' : 'Not applicable',

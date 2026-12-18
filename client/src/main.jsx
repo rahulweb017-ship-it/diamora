@@ -12,6 +12,7 @@ import Product from './pages/Product.jsx';
 import Search from './pages/Search.jsx';
 import Wishlist from './pages/Wishlist.jsx';
 import Account from './pages/Account.jsx';
+import Guide, { GuideHub, GuideArticle } from './pages/Guide.jsx';
 import { About, Contact, Faq, Education, SizeGuide, TrackOrder, Policy } from './pages/Info.jsx';
 import Checkout from './pages/Checkout.jsx';
 import OrderConfirmed from './pages/OrderConfirmed.jsx';
@@ -51,6 +52,11 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/faq" element={<Faq />} />
+          <Route path="/guides/engagement-rings" element={<GuideHub hub="engagement-rings" />} />
+          <Route path="/guides/engagement-rings/:article" element={<GuideArticle hub="engagement-rings" />} />
+          <Route path="/guides/wedding-rings" element={<GuideHub hub="wedding-rings" />} />
+          <Route path="/guides/wedding-rings/:article" element={<GuideArticle hub="wedding-rings" />} />
+          <Route path="/guides/:slug" element={<Guide />} />
           <Route path="/education" element={<Education />} />
           <Route path="/ring-size-guide" element={<SizeGuide />} />
           <Route path="/track-order" element={<TrackOrder />} />

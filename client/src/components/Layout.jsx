@@ -8,8 +8,8 @@ import { ShapeIcon, StyleIcon } from './Icons.jsx';
 import { IMG } from '../images.js';
 
 const ENG = '/shop/engagement';
-const ENG_STYLES = [['solitaire', 'Solitaire', 'Timeless single stone'], ['halo', 'Halo', 'A frame of light'], ['hidden-halo', 'Hidden halo', 'A secret sparkle'], ['side-accent', 'Side stone', 'Diamonds down the band'], ['trilogy', 'Trilogy', 'Past, present, future'], ['cluster', 'Cluster', 'Petals of brilliance']];
-const ENG_METALS = [['yellow', 'Yellow gold'], ['white', 'White gold'], ['rose', 'Rose gold']];
+const ENG_STYLES = [['solitaire', 'Solitaire', 'Timeless single stone'], ['halo', 'Halo', 'A frame of light'], ['hidden-halo', 'Hidden halo', 'A secret sparkle'], ['side-accent', 'Side Accent', 'Diamonds down the band'], ['trilogy', 'Trilogy', 'Past, present, future'], ['cluster', 'Cluster', 'Petals of brilliance'], ['unique', 'Unique', 'One-of-a-kind designs'], ['toi-et-moi', 'Toi et Moi', 'Two stones, one story'], ['bridal-set', 'Bridal Set', 'Ring and band, matched'], ['mens', 'Men’s', 'Bold, modern bands'], ['gemstone', 'Gemstone', 'A splash of colour']];
+const ENG_METALS = [['yellow', 'Yellow gold'], ['white', 'White gold'], ['rose', 'Rose gold'], ['mixed', 'Mixed metal']];
 export const ENG_PRICES = [['0-2500', 'Under $2,500'], ['2500-3500', '$2,500 – $3,500'], ['3500-5000', '$3,500 – $5,000'], ['5000-', '$5,000 +']];
 const MENU = [
   { label: 'Home', to: '/' },
@@ -31,9 +31,9 @@ const MENU = [
     cols: [
       { title: 'Women', links: [['Classic bands', '/shop/wedding'], ['Pavé & diamond bands', '/shop/wedding'], ['Eternity rings', '/shop/wedding'], ['Curved & contour', '/shop/wedding']] },
       { title: 'Men', links: [['Classic bands', '/shop/wedding'], ['Textured bands', '/shop/wedding'], ['Diamond bands', '/shop/wedding']] },
-      { title: 'Help', links: [['Find a matching band', '/shop/wedding'], ['Ring size guide', '/ring-size-guide'], ['Metal guide', '/education']] },
+      { title: 'Help', links: [['Wedding Ring Guidance', '/guides/wedding-rings'], ['Find a matching band', '/guides/wedding-rings/matching-band-to-engagement-ring'], ['Ring size guide', '/ring-size-guide'], ['Metal guide', '/guides/wedding-rings/gold-for-wedding-bands']] },
     ],
-    feature: { img: IMG.bands, title: 'Made to match', text: 'Bands designed to sit perfectly with your ring.', to: '/shop/wedding' },
+    feature: { img: IMG.bands, title: 'Wedding Ring Guidance', text: 'Styles, widths, matching and fit — explained.', to: '/guides/wedding-rings' },
   },
   {
     label: 'Diamonds', to: ENG,
@@ -125,9 +125,9 @@ function EngagementPanel({ onNav, best }) {
               <img src={img(IMG.hand, 600, 640)} alt="" loading="lazy" />
               <span className="eng-card-txt"><small>Dispatched in 1–2 days</small><b>Ready to Ship</b></span>
             </Link>
-            <Link to="/education" onClick={onNav} className="eng-card">
+            <Link to="/guides/engagement-rings" onClick={onNav} className="eng-card">
               <img src={img(IMG.loose, 400, 300)} alt="" loading="lazy" />
-              <span className="eng-card-txt"><b>Buying Guide</b></span>
+              <span className="eng-card-txt"><small>Step by step</small><b>Engagement Ring Guidance</b></span>
             </Link>
             {top ? (
               <Link to={`/product/${top.slug}`} onClick={onNav} className="eng-card">
@@ -147,6 +147,7 @@ function EngagementPanel({ onNav, best }) {
         <div className="container">
           <Link to={ENG} onClick={onNav} className="eng-all">Shop all engagement rings →</Link>
           <span>
+            <Link to="/guides/engagement-rings" onClick={onNav}>◇ Engagement ring guidance</Link>
             <Link to="/#consult" onClick={onNav}>◇ Book a consultation</Link>
             <Link to="/ring-size-guide" onClick={onNav}>◯ Ring size guide</Link>
             <Link to="/policies/returns" onClick={onNav}>↺ 30-day returns</Link>
@@ -336,7 +337,7 @@ export function Footer() {
         </div>
         <div><h4>Shop</h4><Link to="/shop/engagement">Engagement Rings</Link><Link to="/shop/wedding">Wedding Rings</Link><Link to="/shop/earrings">Earrings</Link><Link to="/shop/necklaces">Necklaces</Link><Link to="/shop/engagement?stock=ready">Ready to Ship</Link></div>
         <div><h4>The DIAMORA Promise</h4><Link to="/policies/buyback">Lifetime Buyback</Link><Link to="/policies/warranty">Lifetime Warranty</Link><Link to="/policies/returns">30-Day Returns</Link><Link to="/policies/shipping">Shipping & Delivery</Link><Link to="/track-order">Order Tracking</Link></div>
-        <div><h4>Help</h4><Link to="/education">Diamond Education</Link><Link to="/ring-size-guide">Ring Size Guide</Link><Link to="/faq">FAQs</Link><Link to="/contact">Contact Us</Link><Link to="/about">About Us</Link></div>
+        <div><h4>Help</h4><Link to="/guides/engagement-rings">Engagement Ring Guidance</Link><Link to="/guides/wedding-rings">Wedding Ring Guidance</Link><Link to="/education">Diamond Education</Link><Link to="/ring-size-guide">Ring Size Guide</Link><Link to="/faq">FAQs</Link><Link to="/contact">Contact Us</Link><Link to="/about">About Us</Link></div>
       </div>
       <div className="container footer-legal">
         <span>© 2026 DIAMORA PTY LTD · ABN to be confirmed · Prices in AUD incl. GST · Nothing here limits your rights under the Australian Consumer Law.</span>

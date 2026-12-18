@@ -5,12 +5,12 @@ import { ShapeIcon, StyleIcon } from '../components/Icons.jsx';
 import { IMG, img } from '../images.js';
 
 const SHAPES = ['round', 'oval', 'emerald', 'pear', 'princess', 'cushion', 'marquise', 'radiant'];
-export const STYLES = [['solitaire', 'Solitaire'], ['side-accent', 'Side stone'], ['halo', 'Halo'], ['hidden-halo', 'Hidden halo'], ['trilogy', 'Trilogy'], ['cluster', 'Cluster']];
+export const STYLES = [['solitaire', 'Solitaire'], ['halo', 'Halo'], ['side-accent', 'Side Accent'], ['unique', 'Unique'], ['toi-et-moi', 'Toi et Moi'], ['trilogy', 'Trilogy'], ['bridal-set', 'Bridal Set'], ['hidden-halo', 'Hidden Halo'], ['cluster', 'Cluster'], ['mens', 'Men’s'], ['gemstone', 'Gemstone']];
 const FILTERS = {
   style: ['Style', STYLES],
   origin: ['Stone type', [['lab', 'Lab-created'], ['natural', 'Natural']]],
   shape: ['Shape', SHAPES.map((s) => [s, s[0].toUpperCase() + s.slice(1)])],
-  metal: ['Metal', [['yellow', 'Yellow gold'], ['white', 'White gold'], ['rose', 'Rose gold']]],
+  metal: ['Metal', [['yellow', 'Yellow gold'], ['white', 'White gold'], ['rose', 'Rose gold'], ['mixed', 'Mixed metal']]],
   stock: ['Availability', [['ready', 'Ready to ship'], ['made', 'Made to order']]],
   price: ['Price', [['0-1500', 'Under $1,500'], ['0-2500', 'Under $2,500'], ['2500-3500', '$2,500 – $3,500'], ['3500-5000', '$3,500 – $5,000'], ['5000-', '$5,000 +']]],
 };

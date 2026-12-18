@@ -5,7 +5,7 @@ import { img } from '../images.js';
 import { useStore } from '../store.jsx';
 import { linePrice, stoneOptions, STONE_NAME, daysLeft } from '../pricing.js';
 const SIZES = ['H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R'];
-const METAL_NAME = { yellow: 'Yellow gold', white: 'White gold', rose: 'Rose gold' };
+const METAL_NAME = { yellow: 'Yellow gold', white: 'White gold', rose: 'Rose gold', mixed: 'Mixed metal (two-tone)' };
 
 function Accordion({ title, children, open = false }) {
   return (
@@ -88,7 +88,7 @@ export default function Product() {
           <div className="opt">
             <span className="opt-label">Metal · <b>{METAL_NAME[metal]}</b></span>
             <div className="swatches big">
-              {['yellow', 'white', 'rose'].map((m) => (
+              {(p.metals || ['yellow', 'white', 'rose']).map((m) => (
                 <button key={m} aria-label={METAL_NAME[m]} className={`sw ${m[0]} ${metal === m ? 'on' : ''}`} onClick={() => setMetal(m)} />
               ))}
             </div>

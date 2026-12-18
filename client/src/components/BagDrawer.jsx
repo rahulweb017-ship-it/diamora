@@ -4,7 +4,7 @@ import { useStore } from '../store.jsx';
 import { img } from '../images.js';
 import { aud } from './ProductCard.jsx';
 
-const METAL = { yellow: 'Yellow gold', white: 'White gold', rose: 'Rose gold' };
+const METAL = { yellow: 'Yellow gold', white: 'White gold', rose: 'Rose gold', mixed: 'Mixed metal (two-tone)' };
 
 export default function BagDrawer() {
   const nav = useNavigate();

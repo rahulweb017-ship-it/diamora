@@ -17,6 +17,11 @@ const ST = {
   halo: <><path d="M2 14h5.5M16.5 14h5.5" /><circle cx="12" cy="13" r="4.5" /><circle cx="12" cy="13" r="2.2" /></>,
   'hidden-halo': <><path d="M2 16h20" /><path d="M9 16l1-4h4l1 4" /><path d="M9.5 9.5h5l-2.5-3z" /></>,
   trilogy: <><path d="M2 14h3M19 14h3" /><circle cx="12" cy="13" r="2.8" /><circle cx="7.2" cy="13.5" r="2" /><circle cx="16.8" cy="13.5" r="2" /></>,
+  unique: <><path d="M2 14c2-1.5 3.5 1.5 5.5 0M16.5 14c2 1.5 3.5-1.5 5.5 0" /><path d="M12 9.5l2.8 3.5-2.8 3.5-2.8-3.5z" /></>,
+  'bridal-set': <><path d="M2 12h7M15 12h7M2 16h20" /><circle cx="12" cy="11.5" r="2.6" /></>,
+  mens: <><rect x="2" y="11.5" width="20" height="5" rx="1" /><path d="M10 14h4" /></>,
+  gemstone: <><path d="M2 14h7M15 14h7" /><circle cx="12" cy="13" r="3" fill="#7d9bd6" stroke="#4a6bb0" /></>,
+  'toi-et-moi': <><path d="M2 14h5M17 14h5" /><circle cx="9.5" cy="12" r="2.6" /><path d="M14.5 9.2l2.2 3-2.2 3-2.2-3z" /></>,
   cluster: <><path d="M2 14h6M16 14h6" /><circle cx="12" cy="13" r="1.6" /><circle cx="9.6" cy="12" r="1.3" /><circle cx="14.4" cy="12" r="1.3" /><circle cx="10.2" cy="15.2" r="1.3" /><circle cx="13.8" cy="15.2" r="1.3" /></>,
 };
 export function StyleIcon({ style, size = 34 }) {

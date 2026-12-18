@@ -5,7 +5,7 @@ import { img } from '../images.js';
 import { aud } from '../components/ProductCard.jsx';
 
 const STATES = ['NSW', 'VIC', 'QLD', 'WA', 'SA', 'TAS', 'ACT', 'NT'];
-const METAL = { yellow: 'Yellow gold', white: 'White gold', rose: 'Rose gold' };
+const METAL = { yellow: 'Yellow gold', white: 'White gold', rose: 'Rose gold', mixed: 'Mixed metal (two-tone)' };
 const ICON = { stripe: '💳', apple_pay: '', google_pay: 'G', afterpay: 'A', paypal: 'P', zip: 'Z' };
 
 export default function Checkout() {
