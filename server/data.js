@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 // Illustrative sample catalogue only. Specs and prices must be verified before publishing.
 // Photos: Unsplash (free licence) placeholders until DIAMORA's own photography is supplied.
 const U = (id) => `https://images.unsplash.com/photo-${id}`;
@@ -45,6 +46,9 @@ const other = [
 
 const NEW = new Set(['The Duet', 'The Marlowe', 'The Sapphira', 'The Laurel Hoops', 'The Fine Link Chain', 'The Diamond Station Chain', 'The Contour Band']);
 
+// The client's own products (photos, video), named by product code until edited in admin.
+const catalog = JSON.parse(readFileSync(new URL('./catalog.json', import.meta.url), 'utf8'));
+
 const slug = (n) => n.toLowerCase().replace(/^the /, '').replace(/\s+/g, '-');
 
 export const products = [
@@ -64,6 +68,12 @@ export const products = [
     image: U(img),
     gallery: [U(img)],
     description: `${name.replace('The ', '')} — timeless DIAMORA fine jewellery${carat ? ` with ${carat.toFixed(2)}ct total ${origin === 'lab' ? 'lab grown' : 'natural'} diamonds` : ''}, crafted in solid gold.`,
+  })),
+  ...catalog.map((c) => ({
+    name: c.name, category: c.category, shape: c.shape, carat: c.carat, origin: c.origin, price: c.price, stock: c.stock,
+    style: c.style, metal: c.metal, newArrival: false, colour: 'F', clarity: 'VS1', sku: c.code,
+    image: c.image, gallery: c.gallery, video: c.video,
+    description: `${c.label} ${c.code}, handcrafted in solid gold with lab grown or natural diamonds. Details to be confirmed.`,
   })),
 ].map((p, i) => ({
   ...p,

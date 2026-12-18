@@ -99,7 +99,7 @@ function demoCustomer(orders) {
   return { id: 'cdemo', name: o.customer.name, email, password: hashPassword('customer-demo'), phone: '0400 000 000', address: { address: '1 Demo Street', city: o.shipping.city, state: o.shipping.state, postcode: o.shipping.postcode }, marketing: true, createdAt: new Date(Date.now() - 120 * 86400000).toISOString() };
 }
 function fresh() {
-  const products = seedProducts.map((p, i) => ({ ...withStones(p), inventory: p.stock === 'ready' ? 2 + (i % 5) : 0, status: 'active', video: i === 0 || i === 1 ? 'https://videos.pexels.com/video-files/8246471/8246471-hd_1920_1080_25fps.mp4' : '' }));
+  const products = seedProducts.map((p, i) => ({ ...withStones(p), inventory: p.stock === 'ready' ? 2 + (i % 5) : 0, status: 'active', video: p.video || (i === 0 || i === 1 ? 'https://videos.pexels.com/video-files/8246471/8246471-hd_1920_1080_25fps.mp4' : '') }));
   const orders = demoOrders(products);
   return {
     products,
@@ -147,6 +147,15 @@ export function load() {
   if (!db.customers) { db.customers = []; changed = true; }
   if (!db.promotions) { db.promotions = seedPromotions(); changed = true; }
   if (db.products.some((p) => p.stoneChoice === undefined)) { db.products = db.products.map(withStones); changed = true; }
+  // Add the client's own products (codes from catalog.json) that are not in the store yet.
+  // Existing products and admin edits are never touched.
+  const have = new Set(db.products.map((p) => p.sku));
+  let nextId = Math.max(0, ...db.products.map((p) => Number(p.id) || 0)) + 1;
+  const add = seedProducts.filter((p) => /^MJR/.test(p.sku) && !have.has(p.sku));
+  if (add.length) {
+    db.products.push(...add.map((p) => ({ ...withStones(p), id: nextId++, inventory: 0, status: 'active', video: p.video || '' })));
+    changed = true;
+  }
   if (changed) save();
   return db;
 }
