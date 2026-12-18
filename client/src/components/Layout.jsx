@@ -483,7 +483,7 @@ export function Footer() {
         </div>
         <div><h4>Shop</h4><Link to="/shop/engagement">Engagement Rings</Link><Link to="/shop/wedding">Wedding Rings</Link><Link to="/shop/earrings">Earrings</Link><Link to="/shop/necklaces">Necklaces</Link><Link to="/shop/engagement?stock=ready">Ready to Ship</Link></div>
         <div><h4>The DIAMORA Promise</h4><Link to="/policies/buyback">Lifetime Buyback</Link><Link to="/policies/warranty">Lifetime Warranty</Link><Link to="/policies/returns">30-Day Returns</Link><Link to="/policies/shipping">Shipping & Delivery</Link><Link to="/track-order">Order Tracking</Link></div>
-        <div><h4>Help</h4><Link to="/guides/engagement-rings">Engagement Ring Guidance</Link><Link to="/guides/wedding-rings">Wedding Ring Guidance</Link><Link to="/education">Diamond Education</Link><Link to="/ring-size-guide">Ring Size Guide</Link><Link to="/faq">FAQs</Link><Link to="/contact">Contact Us</Link><Link to="/about">About Us</Link></div>
+        <div><h4>Help</h4><Link to="/guides/engagement-rings">Engagement Ring Guidance</Link><Link to="/guides/wedding-rings">Wedding Ring Guidance</Link><Link to="/education">Diamond Education</Link><Link to="/ring-size-guide">Ring Size Guide</Link><Link to="/faq">FAQs</Link><Link to="/contact">Contact Us</Link><Link to="/about">About Us</Link><Link to="/our-craft">Our Craft</Link></div>
       </div>
       <div className="container footer-legal">
         <span>© 2026 DIAMORA PTY LTD · ABN to be confirmed · Prices in AUD incl. GST · Nothing here limits your rights under the Australian Consumer Law.</span>

@@ -14,6 +14,7 @@ import Wishlist from './pages/Wishlist.jsx';
 import Account from './pages/Account.jsx';
 import Styles from './pages/Styles.jsx';
 import DesignYourOwn from './pages/DesignYourOwn.jsx';
+import Craft from './pages/Craft.jsx';
 import Guide, { GuideHub, GuideArticle } from './pages/Guide.jsx';
 import { About, Contact, Faq, Education, SizeGuide, TrackOrder, Policy } from './pages/Info.jsx';
 import Checkout from './pages/Checkout.jsx';
@@ -56,6 +57,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           <Route path="/faq" element={<Faq />} />
           <Route path="/engagement-ring-styles" element={<Styles />} />
           <Route path="/design-your-own" element={<DesignYourOwn />} />
+          <Route path="/our-craft" element={<Craft />} />
           <Route path="/guides/engagement-rings" element={<GuideHub hub="engagement-rings" />} />
           <Route path="/guides/engagement-rings/:article" element={<GuideArticle hub="engagement-rings" />} />
           <Route path="/guides/wedding-rings" element={<GuideHub hub="wedding-rings" />} />
