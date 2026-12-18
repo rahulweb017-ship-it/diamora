@@ -1,0 +1,60 @@
+// Illustrative sample catalogue only. Specs and prices must be verified before publishing.
+// Photos: Unsplash (free licence) placeholders until DIAMORA's own photography is supplied.
+const U = (id) => `https://images.unsplash.com/photo-${id}`;
+
+const HAND = U('1600143674013-a690b5d25104');
+const BOX = U('1559006864-38a01f201f95');
+
+const rings = [
+  ['The Aurora', 'oval', 1.5, 'lab', 2499, 'ready', 'Solitaire', 'E', 'VVS1', '1499899833954-5ecd9439d17f', 'rose'],
+  ['The Celeste', 'round', 1.2, 'lab', 2190, 'ready', 'Solitaire', 'F', 'VS1', '1677045419454-e8b201856472', 'white'],
+  ['The Elara', 'cushion', 2.0, 'lab', 3450, 'made', 'Halo', 'E', 'VS1', '1586104195538-050b9f74f58e', 'white'],
+  ['The Isla', 'pear', 1.0, 'natural', 6890, 'made', 'Halo', 'G', 'VS2', '1605100804567-1ffe942b5cd6', 'white'],
+  ['The Maeve', 'cushion', 1.8, 'lab', 2950, 'ready', 'Hidden halo', 'F', 'VVS2', '1589674668791-4889d2bba4c6', 'white'],
+  ['The Seraphine', 'pear', 1.3, 'lab', 2380, 'made', 'Cluster', 'E', 'VS1', '1607703829739-c05b7beddf60', 'white'],
+  ['The Lumen', 'radiant', 2.2, 'lab', 3790, 'ready', 'Halo', 'D', 'VVS1', '1747116404311-55f8d8944e83', 'white'],
+  ['The Wren', 'round', 0.9, 'natural', 5490, 'made', 'Side accent', 'G', 'SI1', '1598560917807-1bae44bd2be8', 'yellow'],
+  ['The Rosalie', 'round', 1.1, 'lab', 2290, 'ready', 'Halo', 'F', 'VS1', '1605100804763-247f67b3557e', 'rose'],
+];
+
+const other = [
+  ['The Halo Studs', 'earrings', 'round', 1.0, 'lab', 1290, 'ready', '1769151591224-2eee6793b885', 'yellow'],
+  ['The Bezel Studs', 'earrings', 'round', 0.8, 'lab', 990, 'ready', '1787520309842-6a8e4b7cdd7f', 'yellow'],
+  ['The Cascade Drops', 'earrings', 'pear', 2.4, 'lab', 2890, 'made', '1782224743942-fbe4cdf2ce6b', 'white'],
+  ['The Laurel Hoops', 'earrings', 'marquise', 1.6, 'lab', 1990, 'made', '1693212793204-bcea856c75fe', 'white'],
+  ['The Cushion Pendant', 'necklaces', 'cushion', 1.2, 'lab', 1690, 'ready', '1589128777073-263566ae5e4d', 'white'],
+  ['The Baguette Bar', 'necklaces', 'emerald', 0.6, 'lab', 1390, 'made', '1771515411694-57fb626159d1', 'yellow'],
+  ['The Tennis Bracelet', 'bracelets', 'round', 5.0, 'lab', 4290, 'ready', '1705575518997-82a71bcc75a2', 'white'],
+  ['The Classic Band', 'wedding', 'round', 0, 'none', 890, 'ready', '1622398925373-3f91b1e275f5', 'yellow'],
+  ['The Pavé Band', 'wedding', 'round', 0.5, 'lab', 1490, 'made', '1562249004-1f7289c19c49', 'white'],
+];
+
+const slug = (n) => n.toLowerCase().replace(/^the /, '').replace(/\s+/g, '-');
+
+export const products = [
+  ...rings.map(([name, shape, carat, origin, price, stock, style, colour, clarity, img, metal], i) => ({
+    name, shape, carat, origin, price, stock, style, colour, clarity, metal,
+    category: 'engagement',
+    sku: `DIA-ER-${String(i + 1).padStart(4, '0')}`,
+    image: U(img),
+    gallery: [U(img), HAND, BOX],
+    description: `A ${carat.toFixed(2)}ct ${shape} centre diamond — lab-created or natural, your choice — in a refined ${style.toLowerCase()} setting, handcrafted with care.`,
+  })),
+  ...other.map(([name, category, shape, carat, origin, price, stock, img, metal], i) => ({
+    name, category, shape, carat, origin, price, stock, metal,
+    style: category === 'wedding' ? 'Band' : 'Fine jewellery',
+    colour: 'F', clarity: 'VS1',
+    sku: `DIA-FJ-${String(i + 1).padStart(4, '0')}`,
+    image: U(img),
+    gallery: [U(img)],
+    description: `${name.replace('The ', '')} — timeless DIAMORA fine jewellery${carat ? ` with ${carat.toFixed(2)}ct total ${origin === 'lab' ? 'lab-grown' : 'natural'} diamonds` : ''}, crafted in solid gold.`,
+  })),
+].map((p, i) => ({
+  ...p,
+  id: i + 1,
+  slug: slug(p.name),
+  metals: ['yellow', 'white', 'rose'],
+  purity: ['9K', '14K', '18K'],
+  dispatch: p.stock === 'ready' ? 'Dispatches in 1–2 business days' : 'Made to order: 3–4 weeks',
+  report: p.origin === 'lab' ? 'IGI report' : p.origin === 'natural' ? 'GIA report' : 'Not applicable',
+}));
