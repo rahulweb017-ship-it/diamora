@@ -20,6 +20,7 @@ const META = {
   wedding: ['Wedding Rings', 'Classic and diamond bands designed to sit perfectly with your ring.', IMG.bands],
   earrings: ['Earrings', 'Diamond studs, drops and hoops for every day and every occasion.', IMG.cat.Earrings],
   necklaces: ['Necklaces & Chains', 'Pendants, bar necklaces and fine gold chains.', IMG.necklaceModel],
+  diamonds: ['Diamonds', 'Certified lab grown and natural diamonds, in every shape, set in solid gold.', IMG.looseShapes],
   new: ['New Arrivals', 'The latest DIAMORA designs, fresh from our workshop.', IMG.necklaceModel],
   sale: ['Sale', 'Limited-time offers on selected pieces. Prices shown include the discount and GST.', IMG.necklaceModel],
   bracelets: ['Bracelets', 'Tennis bracelets and fine chains to layer or wear alone.', IMG.cat.Bracelets],
@@ -34,6 +35,7 @@ const TILES = {
   earrings: [['Studs', 'style=studs'], ['Drops', 'style=drops'], ['Hoops', 'style=hoops'], ...MET, ...STONE],
   necklaces: [['Pendants', 'style=pendant'], ['Bar Necklaces', 'style=bar'], ['Chains', 'style=chain'], ...MET, ...STONE],
   bracelets: [['Tennis', 'style=tennis'], ...MET, ...STONE],
+  diamonds: [['Lab Grown', 'origin=lab'], ['Natural', 'origin=natural'], ['Round', 'shape=round'], ['Oval', 'shape=oval'], ['Emerald', 'shape=emerald'], ['Pear', 'shape=pear'], ['Princess', 'shape=princess'], ['Cushion', 'shape=cushion'], ['Marquise', 'shape=marquise'], ['Radiant', 'shape=radiant']],
   new: [['Engagement', 'category=engagement'], ['Wedding', 'category=wedding'], ['Earrings', 'category=earrings'], ['Necklaces', 'category=necklaces']],
 };
 
@@ -42,8 +44,8 @@ function TileRow({ category }) {
   const [pics, setPics] = useState({});
   useEffect(() => {
     if (!list) return;
-    const base = category === 'new' ? 'new=1' : category === 'sale' ? 'sale=1' : `category=${category}`;
-    Promise.all(list.map(([l, f]) => fetch(`/api/products?${base}&${f}`).then((r) => r.json()).then((d) => [l, d.items[0]?.image]).catch(() => [l, null])))
+    const base = category === 'new' ? 'new=1' : category === 'sale' ? 'sale=1' : category === 'diamonds' ? 'category=engagement' : `category=${category}`;
+    Promise.all(list.map(([l, f]) => fetch(`/api/products?${base}&${f}`).then((r) => r.json()).then((d) => [l, d.items[0]?.image ?? null]).catch(() => [l, null])))
       .then((r) => setPics(Object.fromEntries(r)));
   }, [category]);
   if (!list) return null;
@@ -72,6 +74,7 @@ export default function Shop() {
     const q = new URLSearchParams(params);
     if (category === 'sale') q.set('sale', '1');
     else if (category === 'new') q.set('new', '1');
+    else if (category === 'diamonds') q.set('category', 'engagement');
     else if (META[category]) q.set('category', category);
     fetch(`/api/products?${q}`).then((r) => r.json()).then(setData).catch(() => {});
   }, [params, category]);
@@ -131,7 +134,7 @@ export default function Shop() {
           <div className={`drawer-backdrop ${drawer ? 'open' : ''} only-sm`} onClick={() => setDrawer(false)} />
           <aside className={`filters ${drawer ? 'open' : ''}`}>
             <div className="drawer-head"><strong>Filters</strong><button className="icon-btn" onClick={() => setDrawer(false)} aria-label="Close filters">✕</button></div>
-            {Object.entries(FILTERS).filter(([key]) => key !== 'style' || ['engagement', 'wedding'].includes(category)).map(([key, [legend, base]]) => [key, [legend, key === 'style' && category === 'wedding' ? WED_STYLES : base]]).map(([key, [legend, opts]]) => (
+            {Object.entries(FILTERS).filter(([key]) => key !== 'style' || ['engagement', 'wedding', 'diamonds'].includes(category)).map(([key, [legend, base]]) => [key, [legend, key === 'style' && category === 'wedding' ? WED_STYLES : base]]).map(([key, [legend, opts]]) => (
               <fieldset key={key} className={key === 'style' ? 'style-filter' : ''}>
                 <legend>{legend}</legend>
                 {opts.map(([v, label]) => (

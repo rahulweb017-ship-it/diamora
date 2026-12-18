@@ -11,6 +11,7 @@ const ENG = '/shop/engagement';
 export const ENG_STYLES = [['solitaire', 'Solitaire', 'Timeless single stone'], ['halo', 'Halo', 'A frame of light'], ['hidden-halo', 'Hidden halo', 'A secret sparkle'], ['side-accent', 'Side Accent', 'Diamonds down the band'], ['trilogy', 'Trilogy', 'Past, present, future'], ['cluster', 'Cluster', 'Petals of brilliance'], ['unique', 'Unique', 'One-of-a-kind designs'], ['toi-et-moi', 'Toi et Moi', 'Two stones, one story'], ['bridal-set', 'Bridal Set', 'Ring and band, matched'], ['mens', 'Men’s', 'Bold, modern bands'], ['gemstone', 'Gemstone', 'A splash of colour']];
 const ENG_METALS = [['yellow', 'Yellow gold'], ['white', 'White gold'], ['rose', 'Rose gold'], ['mixed', 'Mixed metal']];
 const WED = '/shop/wedding';
+const DIA = '/shop/diamonds';
 const WED_WOMEN = [['classic', 'Classic', 'Polished and timeless'], ['pave', 'Pavé', 'Sparkle across the top'], ['eternity', 'Eternity', 'Diamonds all the way round'], ['curved', 'Curved', 'Hugs your engagement ring']];
 const WED_MEN = [['mens-classic', 'Classic', 'Comfort-fit court band'], ['mens-textured', 'Textured', 'Brushed and hammered'], ['mens-diamond', 'Diamond', 'A flush-set diamond']];
 const FJ_CATS = [['Earrings', '/shop/earrings', [['Studs', 'studs'], ['Drops', 'drops'], ['Hoops', 'hoops']]], ['Necklaces', '/shop/necklaces', [['Pendants', 'pendant'], ['Bar necklaces', 'bar']]], ['Bracelets', '/shop/bracelets', [['Tennis bracelets', 'tennis']]]];
@@ -37,7 +38,7 @@ const MENU = [
     feature: { img: IMG.bands, title: 'Wedding Ring Guidance', text: 'Styles, widths, matching and fit — explained.', to: '/guides/wedding-rings' },
   },
   {
-    label: 'Diamonds', to: ENG, rich: 'diamonds',
+    label: 'Diamonds', to: DIA, rich: 'diamonds',
     cols: [
       { title: 'Shop Diamonds', links: [['Lab Grown Diamonds', `${ENG}?origin=lab`], ['Natural Diamonds', `${ENG}?origin=natural`], ['Certified (IGI / GIA)', ENG]] },
       { title: 'Shop by Shape', shapes: true },
@@ -54,7 +55,7 @@ const MENU = [
     feature: { img: IMG.necklaceModel, title: 'Everyday brilliance', text: 'Fine jewellery to wear every day.', to: '/shop/necklaces' },
   },
   { label: 'Ready to Ship', to: `${ENG}?stock=ready` },
-  { label: 'Design Your Own', to: '/#consult' },
+  { label: 'Design Your Own', to: '/design-your-own' },
   { label: 'Sale', to: '/shop/sale', accent: true },
 ];
 
@@ -124,7 +125,7 @@ function EngagementPanel({ onNav, best }) {
                 <span className="eng-card-txt"><small>Bestseller</small><b>{top.name}</b></span>
               </Link>
             ) : (
-              <Link to="/#consult" onClick={onNav} className="eng-card">
+              <Link to="/design-your-own" onClick={onNav} className="eng-card">
                 <img src={img(IMG.couple, 400, 300)} alt="" loading="lazy" />
                 <span className="eng-card-txt"><b>Design Your Own</b></span>
               </Link>
@@ -213,16 +214,16 @@ function DiamondsPanel({ onNav }) {
     <div className="mega mega-eng"><div className="container"><div className="eng-grid g-eng">
       <div className="eng-col"><h5>Stone</h5>
         <div className="eng-stone-tiles">
-          <Link to={`${ENG}?origin=lab`} onClick={onNav}><i className="gem lab" /><span><b>Lab Grown Diamonds</b><small>Same sparkle, kinder price</small></span><em>→</em></Link>
-          <Link to={`${ENG}?origin=natural`} onClick={onNav}><i className="gem natural" /><span><b>Natural Diamonds</b><small>Formed over a billion years</small></span><em>→</em></Link>
+          <Link to={`${DIA}?origin=lab`} onClick={onNav}><i className="gem lab" /><span><b>Lab Grown Diamonds</b><small>Same sparkle, kinder price</small></span><em>→</em></Link>
+          <Link to={`${DIA}?origin=natural`} onClick={onNav}><i className="gem natural" /><span><b>Natural Diamonds</b><small>Formed over a billion years</small></span><em>→</em></Link>
         </div>
         <Link to="/guides/engagement-rings/lab-grown-vs-natural-diamonds" onClick={onNav} className="eng-mini">Compare the two →</Link>
         <div className="eng-cert"><span>IGI</span><span>GIA</span><small>Every centre stone certified</small></div>
       </div>
       <div className="eng-col"><h5>Shape</h5>
         <div className="eng-shape-tiles">
-          {SHAPE_LIST.map((sh) => <Link key={sh} to={`${ENG}?shape=${sh}`} onClick={onNav}><ShapeIcon shape={sh} size={40} /><span>{sh}</span></Link>)}
-          <Link to={ENG} onClick={onNav} className="all"><ShapeIcon shape="all" size={40} /><span>All shapes</span></Link>
+          {SHAPE_LIST.map((sh) => <Link key={sh} to={`${DIA}?shape=${sh}`} onClick={onNav}><ShapeIcon shape={sh} size={40} /><span>{sh}</span></Link>)}
+          <Link to={DIA} onClick={onNav} className="all"><ShapeIcon shape="all" size={40} /><span>All shapes</span></Link>
         </div>
         <Link to="/guides/engagement-rings/diamond-shapes-for-your-hand" onClick={onNav} className="eng-mini">Which shape suits you? →</Link>
       </div>
@@ -233,9 +234,9 @@ function DiamondsPanel({ onNav }) {
           ))}
         </div>
       </div>
-      <Cards onNav={onNav} cards={[[IMG.looseShapes, 'Graded & certified', 'Diamond Education', '/education'], [IMG.loose, 'Explained', 'Lab vs Natural', '/guides/engagement-rings/lab-grown-vs-natural-diamonds'], [IMG.hand, 'Dispatched in 1–2 days', 'Ready to Ship', `${ENG}?stock=ready`]]} />
+      <Cards onNav={onNav} cards={[[IMG.looseShapes, 'Graded & certified', 'Diamond Education', '/education'], [IMG.loose, 'Explained', 'Lab vs Natural', '/guides/engagement-rings/lab-grown-vs-natural-diamonds'], [IMG.hand, 'Dispatched in 1–2 days', 'Ready to Ship', `${DIA}?stock=ready`]]} />
     </div></div>
-    <Bar onNav={onNav} all={['Shop all diamond rings', ENG]} links={[['◇ Diamond education', '/education'], ['↺ Lifetime buyback', '/policies/buyback'], ['◇ Book a consultation', '/#consult'], ['↺ 30-day returns', '/policies/returns']]} /></div>
+    <Bar onNav={onNav} all={['Shop all diamonds', DIA]} links={[['◇ Diamond education', '/education'], ['↺ Lifetime buyback', '/policies/buyback'], ['◇ Book a consultation', '/#consult'], ['↺ 30-day returns', '/policies/returns']]} /></div>
   );
 }
 

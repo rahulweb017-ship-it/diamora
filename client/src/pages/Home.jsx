@@ -38,6 +38,7 @@ function Consult() {
           <li><b>02</b><span><strong>Pick a setting & metal</strong>9K, 14K or 18K yellow, white or rose gold.</span></li>
           <li><b>03</b><span><strong>Approve your CAD</strong>See it before we craft it, in Australian sizing.</span></li>
         </ol>
+        <Link to="/design-your-own" className="btn" style={{ marginBottom: 22 }}>Start designing →</Link>
         {state === 'done' ? (
           <p className="ok">Thank you — a DIAMORA specialist will be in touch within one business day.</p>
         ) : (
