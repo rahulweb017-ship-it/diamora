@@ -284,3 +284,56 @@ code { font-size: 12px; background: #f3f1ec; padding: 2px 6px; border-radius: 4p
 .link-add { display: flex; gap: 8px; margin-top: 8px; }
 .link-add input { flex: 1; }
 .panel-body .ed-grid > *, .ed-top > * { min-width: 0; } .panel-body .fld input, .panel-body .fld select { max-width: 100%; }
+
+/* ===== Phones and small tablets ===== */
+@media (max-width: 1000px) {
+  .ad { grid-template-columns: minmax(0, 1fr); }
+  .ad-grid2, .ad-grid3, .slides-layout { grid-template-columns: minmax(0, 1fr); }
+  .ad-side { height: 100dvh; overflow-y: auto; }
+  .ad-side-foot { margin-top: 18px; }
+  .ad-burger { width: 40px; height: 40px; margin-left: -10px; }
+}
+@media (max-width: 760px) {
+  .ad-top { padding: 0 14px; gap: 10px; }
+  .ad-top > .ad-muted { display: none; }
+  .ad-user { margin-left: 0; padding-left: 10px; } .ad-user .ad-link, .ad-env { white-space: nowrap; }
+  .ad-body { padding: 16px 14px 28px; }
+  .card-ad:not(.flush) { padding: 16px; }
+  /* 16px text stops iPhones zooming in when a field is tapped */
+  .ad input:not([type=checkbox]):not([type=radio]), .ad select, .ad textarea, .ad-login input { font-size: 16px; min-width: 0; max-width: 100%; }
+  .fld { min-width: 0; align-content: start; } .fld input, .fld select { width: 100%; }
+  .ed-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .tbl-tools { flex-wrap: wrap; } .tbl-tools input { flex: 1 1 100%; max-width: none; } .tbl-tools select { flex: 1; }
+  .kpis { gap: 10px; } .kpis.five .kpi:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .kpi { padding: 14px; } .kpi b { font-size: 21px; }
+  .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -14px; padding-right: 14px; } .tabs button { flex: none; }
+  .enq, .enq p { overflow-wrap: anywhere; } .enq .row-between { flex-wrap: wrap; }
+  .gal-thumb button, .media-list .gal-thumb .gal-set { height: 28px; line-height: 28px; } .gal-thumb button:not(.gal-set) { width: 28px; }
+  .panel-head, .panel-foot { padding: 12px 16px; } .panel-body { padding: 16px 16px 26px; }
+  .panel-foot:not(.flat) .ad-btn { flex: 1; justify-content: center; padding: 12px; }
+  .ad-x { width: 40px; height: 40px; margin-right: -10px; }
+  .sp-copy { padding: 18px; } .sp-copy h2 { font-size: 24px; }
+
+  /* tables become one card per row */
+  .tbl.cards, .tbl.cards tbody { display: block; } .tbl.cards thead { display: none; }
+  .tbl.cards tr { display: block; padding: 12px 14px; border-bottom: 1px solid var(--ln); }
+  .tbl.cards tr:last-child { border-bottom: 0; }
+  .tbl.cards td { display: block; position: relative; padding: 4px 0 4px 104px; border: 0; min-height: 26px; text-align: left; overflow-wrap: anywhere; }
+  .tbl.cards td::before { content: attr(data-l); position: absolute; left: 0; top: 5px; font-size: 12px; color: var(--mut); }
+  .tbl.cards td:first-child { padding-left: 0; font-size: 15px; } .tbl.cards td:first-child::before { content: none; }
+  .tbl.cards td.num { font-weight: 600; }
+  .tbl.cards td.actions { padding: 8px 0 2px; } .tbl.cards .actions .ad-link { margin: 0 22px 0 0; padding: 6px 0; font-size: 14px; }
+  .tbl.cards td[colspan] { padding-left: 0; }
+  .tbl.prod tr { position: relative; padding-left: 78px; }
+  .tbl.prod td:first-child { position: absolute; left: 14px; top: 14px; padding: 0; } .tbl.prod .tbl-img { width: 52px; height: 52px; }
+  .tbl.prod td { padding-left: 88px; } .tbl.prod td:nth-child(2) { padding-left: 0; font-size: 15px; } .tbl.prod td:nth-child(2)::before { content: none; }
+  .tbl.prod td.actions { padding-left: 0; }
+  /* recent orders on the dashboard: two tidy lines per order */
+  .tbl:not(.cards) tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 10px 0; border-bottom: 1px solid #f0ede7; }
+  .tbl:not(.cards) td { padding: 0; border: 0; } .tbl:not(.cards) td:nth-child(2) { order: 1; } .tbl:not(.cards) td:nth-child(4) { text-align: right; } .tbl:not(.cards) td:nth-child(3) { order: 3; font-size: 12px; } .tbl:not(.cards) td.num { order: 2; }
+}
+@media (max-width: 480px) {
+  .ed-top { grid-template-columns: 1fr; } .ed-img { width: 88px; height: 88px; }
+  .two { grid-template-columns: 1fr; }
+  .steps-ad span { font-size: 10.5px; }
+}

@@ -12,18 +12,18 @@ export function Customers() {
       <div className="ad-head"><div><h1>Customers</h1><p className="ad-muted">{list.length} customers · {list.filter((c) => c.registered).length} with accounts · lifetime value from paid orders.</p></div></div>
       <div className="card-ad flush">
         <div className="tbl-tools"><input placeholder="Search customers…" value={q} onChange={(e) => setQ(e.target.value)} /></div>
-        <table className="tbl">
+        <table className="tbl cards">
           <thead><tr><th>Name</th><th>Email</th><th>Account</th><th>Location</th><th>Orders</th><th>Last order</th><th className="num">Total spent</th></tr></thead>
           <tbody>
             {rows.map((c) => (
               <tr key={c.email}>
-                <td><span className="avatar">{c.name.split(' ').map((x) => x[0]).join('')}</span><b>{c.name}</b>{c.spent >= 5000 && <span className="badge gold sm">VIP</span>}</td>
-                <td><a className="ad-link" href={`mailto:${c.email}`}>{c.email}</a></td>
-                <td>{c.registered ? <span className="badge green sm" title={`Joined ${fmtDate(c.joined)}`}>Registered</span> : <span className="badge grey sm">Guest</span>}{c.marketing && <span className="badge purple sm" title="Opted in to marketing emails">Subscribed</span>}</td>
-                <td>{c.city} {c.state}</td>
-                <td>{c.orders}</td>
-                <td className="ad-muted">{c.last ? fmtDate(c.last) : '—'}</td>
-                <td className="num">{aud(c.spent)}</td>
+                <td data-l="Name"><span className="avatar">{c.name.split(' ').map((x) => x[0]).join('')}</span><b>{c.name}</b>{c.spent >= 5000 && <span className="badge gold sm">VIP</span>}</td>
+                <td data-l="Email"><a className="ad-link" href={`mailto:${c.email}`}>{c.email}</a></td>
+                <td data-l="Account">{c.registered ? <span className="badge green sm" title={`Joined ${fmtDate(c.joined)}`}>Registered</span> : <span className="badge grey sm">Guest</span>}{c.marketing && <span className="badge purple sm" title="Opted in to marketing emails">Subscribed</span>}</td>
+                <td data-l="Location">{c.city} {c.state}</td>
+                <td data-l="Orders">{c.orders}</td>
+                <td data-l="Last order" className="ad-muted">{c.last ? fmtDate(c.last) : '—'}</td>
+                <td data-l="Total spent" className="num">{aud(c.spent)}</td>
               </tr>
             ))}
           </tbody>
@@ -81,10 +81,10 @@ export function Discounts() {
         {err && <span className="ad-err">{err}</span>}
       </form>
       <div className="card-ad flush">
-        <table className="tbl">
+        <table className="tbl cards">
           <thead><tr><th>Code</th><th>Discount</th><th>Used</th><th>Status</th><th></th></tr></thead>
           <tbody>{list.map((d) => (
-            <tr key={d.code}><td><code>{d.code}</code></td><td>{d.type === 'percent' ? `${d.value}% off` : `${aud(d.value)} off`}</td><td>{d.uses}</td><td><span className={`badge ${d.active ? 'green' : 'grey'}`}>{d.active ? 'Active' : 'Paused'}</span></td><td className="actions"><button className="ad-link" onClick={() => toggle(d)}>{d.active ? 'Pause' : 'Activate'}</button></td></tr>
+            <tr key={d.code}><td data-l="Code"><code>{d.code}</code></td><td data-l="Discount">{d.type === 'percent' ? `${d.value}% off` : `${aud(d.value)} off`}</td><td data-l="Used">{d.uses}</td><td data-l="Status"><span className={`badge ${d.active ? 'green' : 'grey'}`}>{d.active ? 'Active' : 'Paused'}</span></td><td data-l="" className="actions"><button className="ad-link" onClick={() => toggle(d)}>{d.active ? 'Pause' : 'Activate'}</button></td></tr>
           ))}</tbody>
         </table>
       </div>

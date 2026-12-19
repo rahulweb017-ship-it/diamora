@@ -77,17 +77,17 @@ export default function Team() {
       </div>
       {err && <p className="ad-err">{err}</p>}
       <div className="card-ad flush">
-        <table className="tbl">
+        <table className="tbl cards">
           <thead><tr><th>Member</th><th>Role</th><th>Access</th><th>Last sign-in</th><th>Status</th><th></th></tr></thead>
           <tbody>
             {list.map((u) => (
               <tr key={u.id} className={u.active ? '' : 'dim'}>
-                <td><span className="avatar">{u.name.split(' ').map((x) => x[0]).join('').slice(0, 2)}</span><b>{u.name}</b>{u.id === me.id && <span className="badge grey sm">You</span>}<small className="block ad-muted indent">{u.email}</small></td>
-                <td>{ROLES[u.role]?.[0] || 'Custom'}</td>
-                <td><div className="chips-ad">{u.permissions.length === Object.keys(ALL).length ? <span className="badge gold">Everything</span> : u.permissions.map((p) => <span key={p} className="badge grey">{ALL[p].split(' ')[0]}</span>)}</div></td>
-                <td className="ad-muted">{u.lastLogin ? fmtTime(u.lastLogin) : 'Never'}</td>
-                <td><span className={`badge ${u.active ? 'green' : 'grey'}`}>{u.active ? 'Active' : 'Disabled'}</span></td>
-                <td className="actions">
+                <td data-l="Member"><span className="avatar">{u.name.split(' ').map((x) => x[0]).join('').slice(0, 2)}</span><b>{u.name}</b>{u.id === me.id && <span className="badge grey sm">You</span>}<small className="block ad-muted indent">{u.email}</small></td>
+                <td data-l="Role">{ROLES[u.role]?.[0] || 'Custom'}</td>
+                <td data-l="Access"><div className="chips-ad">{u.permissions.length === Object.keys(ALL).length ? <span className="badge gold">Everything</span> : u.permissions.map((p) => <span key={p} className="badge grey">{ALL[p].split(' ')[0]}</span>)}</div></td>
+                <td data-l="Last sign-in" className="ad-muted">{u.lastLogin ? fmtTime(u.lastLogin) : 'Never'}</td>
+                <td data-l="Status"><span className={`badge ${u.active ? 'green' : 'grey'}`}>{u.active ? 'Active' : 'Disabled'}</span></td>
+                <td data-l="" className="actions">
                   <button className="ad-link" onClick={() => setEdit(u)}>Edit</button>
                   {u.id !== me.id && <button className="ad-link muted" onClick={() => setActive(u, !u.active)}>{u.active ? 'Disable' : 'Enable'}</button>}
                 </td>

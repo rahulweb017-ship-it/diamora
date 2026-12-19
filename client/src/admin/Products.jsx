@@ -116,17 +116,17 @@ export default function Products() {
           <select value={cat} onChange={(e) => setCat(e.target.value)}><option value="">All categories</option>{CATS.map((c) => <option key={c}>{c}</option>)}</select>
           <select value={show} onChange={(e) => setShow(e.target.value)}><option value="active">Active</option><option value="draft">Drafts</option><option value="archived">Archived</option><option value="all">All</option></select>
         </div>
-        <table className="tbl hover">
+        <table className="tbl cards prod hover">
           <thead><tr><th></th><th>Product</th><th>Category</th><th>Diamond</th><th>Availability</th><th>Stock</th><th className="num">Price</th><th></th></tr></thead>
           <tbody>
             {list.map((p) => (
               <tr key={p.slug}>
-                <td><img className="tbl-img" src={`${p.image}${p.image?.includes('unsplash') ? '?w=90&h=90&fit=crop' : ''}`} alt="" /></td>
-                <td onClick={() => setEdit(p)} className="clickable"><b>{p.name}</b>{p.video && <span className="badge purple sm">▶ {p.videos?.length > 1 ? `${p.videos.length} videos` : 'Video'}</span>}<small className="block ad-muted">{p.sku}{p.status !== 'active' && ` · ${p.status}`}</small></td>
-                <td className="cap">{p.category}</td>
-                <td className="cap">{p.carat ? `${Number(p.carat).toFixed(2)}ct ${p.shape} · ${p.stoneChoice ? 'lab / natural' : p.origin}` : '—'}</td>
-                <td>{p.stock === 'ready' ? <span className="badge green">Ready to ship</span> : <span className="badge grey">Made to order</span>}</td>
-                <td>
+                <td data-l=""><img className="tbl-img" src={`${p.image}${p.image?.includes('unsplash') ? '?w=90&h=90&fit=crop' : ''}`} alt="" /></td>
+                <td data-l="Product" onClick={() => setEdit(p)} className="clickable"><b>{p.name}</b>{p.video && <span className="badge purple sm">▶ {p.videos?.length > 1 ? `${p.videos.length} videos` : 'Video'}</span>}<small className="block ad-muted">{p.sku}{p.status !== 'active' && ` · ${p.status}`}</small></td>
+                <td data-l="Category" className="cap">{p.category}</td>
+                <td data-l="Diamond" className="cap">{p.carat ? `${Number(p.carat).toFixed(2)}ct ${p.shape} · ${p.stoneChoice ? 'lab / natural' : p.origin}` : '—'}</td>
+                <td data-l="Availability">{p.stock === 'ready' ? <span className="badge green">Ready to ship</span> : <span className="badge grey">Made to order</span>}</td>
+                <td data-l="Stock">
                   {p.stock === 'ready' ? (
                     <div className="stepper">
                       <button onClick={() => quickStock(p, -1)} aria-label="Decrease stock">−</button>
@@ -135,8 +135,8 @@ export default function Products() {
                     </div>
                   ) : <span className="ad-muted">—</span>}
                 </td>
-                <td className="num">{aud(p.price)}</td>
-                <td className="actions"><button className="ad-link" onClick={() => setEdit(p)}>Edit</button>{p.status !== 'archived' && <button className="ad-link muted" onClick={() => archive(p)}>Archive</button>}</td>
+                <td data-l="Price" className="num">{aud(p.price)}</td>
+                <td data-l="" className="actions"><button className="ad-link" onClick={() => setEdit(p)}>Edit</button>{p.status !== 'archived' && <button className="ad-link muted" onClick={() => archive(p)}>Archive</button>}</td>
               </tr>
             ))}
           </tbody>

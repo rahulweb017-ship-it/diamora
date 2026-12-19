@@ -115,7 +115,7 @@ export default function Promotions() {
         <div className="row-gap"><a className="ad-btn" href="/shop/sale" target="_blank" rel="noreferrer">View sale page ↗</a><button className="ad-btn primary" onClick={() => setEdit({})}>+ New promotion</button></div>
       </div>
       <div className="card-ad flush">
-        <table className="tbl">
+        <table className="tbl cards">
           <thead><tr><th>Promotion</th><th>Discount</th><th>Applies to</th><th>Schedule</th><th>Status</th><th></th></tr></thead>
           <tbody>
             {list.length === 0 && <tr><td colSpan="6" className="ad-muted">No promotions yet.</td></tr>}
@@ -123,12 +123,12 @@ export default function Promotions() {
               const [st, col] = state(x);
               return (
                 <tr key={x.id} className="clickable" onClick={() => setEdit(x)}>
-                  <td><b>{x.name}</b>{x.badge && <span className="badge red sm">{x.badge}</span>}{x.banner && <small className="block ad-muted">Top bar: “{x.banner}”</small>}</td>
-                  <td>{offText(x)}{x.stone !== 'any' && <small className="block ad-muted">{x.stone === 'lab' ? 'Lab Grown only' : 'Natural only'}</small>}</td>
-                  <td className="ad-muted">{scopeText(x, products)}</td>
-                  <td className="ad-muted">{x.start ? fmtDate(x.start) : 'Now'} → {x.end ? fmtDate(x.end) : 'No end'}</td>
-                  <td><span className={`badge ${col}`}>{st}</span></td>
-                  <td className="actions" onClick={(e) => e.stopPropagation()}>
+                  <td data-l="Promotion"><b>{x.name}</b>{x.badge && <span className="badge red sm">{x.badge}</span>}{x.banner && <small className="block ad-muted">Top bar: “{x.banner}”</small>}</td>
+                  <td data-l="Discount">{offText(x)}{x.stone !== 'any' && <small className="block ad-muted">{x.stone === 'lab' ? 'Lab Grown only' : 'Natural only'}</small>}</td>
+                  <td data-l="Applies to" className="ad-muted">{scopeText(x, products)}</td>
+                  <td data-l="Schedule" className="ad-muted">{x.start ? fmtDate(x.start) : 'Now'} → {x.end ? fmtDate(x.end) : 'No end'}</td>
+                  <td data-l="Status"><span className={`badge ${col}`}>{st}</span></td>
+                  <td data-l="" className="actions" onClick={(e) => e.stopPropagation()}>
                     <button className="ad-link" onClick={() => quick(x, { active: !x.active })}>{x.active ? 'Pause' : 'Activate'}</button>
                     <button className="ad-link muted" onClick={() => remove(x)}>Delete</button>
                   </td>

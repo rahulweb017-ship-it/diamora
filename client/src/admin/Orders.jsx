@@ -103,18 +103,18 @@ export default function Orders() {
       </div>
       <div className="card-ad flush">
         <div className="tbl-tools"><input placeholder="Search order, name or email…" value={q} onChange={(e) => setQ(e.target.value)} /></div>
-        <table className="tbl hover">
+        <table className="tbl cards hover">
           <thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Items</th><th>Payment</th><th>Status</th><th className="num">Total</th></tr></thead>
           <tbody>
             {list.map((o) => (
               <tr key={o.id} onClick={() => setParam('id', o.id)} className={openId === o.id ? 'sel' : ''}>
-                <td><b>{o.id}</b></td>
-                <td className="ad-muted">{fmtTime(o.createdAt)}</td>
-                <td>{o.customer.name}<small className="block ad-muted">{o.shipping.city} {o.shipping.state}</small></td>
-                <td>{o.items.map((l) => l.name).join(', ')}</td>
-                <td>{METHOD[o.paymentMethod] || o.paymentMethod}</td>
-                <td><Badge status={o.status} /></td>
-                <td className="num">{aud(o.total)}</td>
+                <td data-l="Order"><b>{o.id}</b></td>
+                <td data-l="Date" className="ad-muted">{fmtTime(o.createdAt)}</td>
+                <td data-l="Customer">{o.customer.name}<small className="block ad-muted">{o.shipping.city} {o.shipping.state}</small></td>
+                <td data-l="Items">{o.items.map((l) => l.name).join(', ')}</td>
+                <td data-l="Payment">{METHOD[o.paymentMethod] || o.paymentMethod}</td>
+                <td data-l="Status"><Badge status={o.status} /></td>
+                <td data-l="Total" className="num">{aud(o.total)}</td>
               </tr>
             ))}
           </tbody>
