@@ -46,6 +46,67 @@ function SizeGuide({ size, onPick, onClose }) {
 }
 const METAL_NAME = { yellow: 'Yellow gold', white: 'White gold', rose: 'Rose gold', mixed: 'Mixed metal (two-tone)' };
 
+// Delivery estimate: business days only (weekends skipped).
+function addBusinessDays(from, n) {
+  const d = new Date(from);
+  while (n > 0) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) n--; }
+  return d;
+}
+const fmtDay = (d) => d.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' });
+function DeliveryEstimate({ ready }) {
+  const now = new Date();
+  const [a, b] = ready ? [3, 5] : [17, 22]; // dispatch + insured express delivery
+  return (
+    <p className="eta">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7" /><circle cx="7" cy="17.5" r="1.6" /><circle cx="17" cy="17.5" r="1.6" /></svg>
+      <span>Order today, estimated delivery <b>{fmtDay(addBusinessDays(now, a))} – {fmtDay(addBusinessDays(now, b))}</b>{ready ? '' : ' (made to order)'}</span>
+    </p>
+  );
+}
+
+// Diamond size on a hand: a round diamond's face-up width grows with the cube root of its weight (1ct ≈ 6.5 mm).
+const mmFor = (ct) => 6.5 * Math.cbrt(ct);
+function SizeOnHand({ carat, shape }) {
+  const [ct, setCt] = useState(carat || 1);
+  const scale = 7.2; // px per mm: a ring finger is about 17 mm wide → ~122 px
+  const r = (mmFor(ct) * scale) / 2;
+  const long = ['oval', 'pear', 'marquise', 'emerald', 'radiant', 'elongated-cushion'].includes(shape);
+  return (
+    <div className="soh">
+      <svg viewBox="0 0 300 260" role="img" aria-label={`${ct.toFixed(2)} carat diamond shown on a ring finger`}>
+        <defs>
+          <linearGradient id="skin" x1="0" x2="1"><stop offset="0" stopColor="#e9c6ad" /><stop offset=".5" stopColor="#f3d6c1" /><stop offset="1" stopColor="#dfb79c" /></linearGradient>
+          <radialGradient id="dia"><stop offset="0" stopColor="#fff" /><stop offset=".7" stopColor="#e7edf3" /><stop offset="1" stopColor="#b9c4cf" /></radialGradient>
+        </defs>
+        <rect x="89" y="-40" width="122" height="330" rx="60" fill="url(#skin)" />
+        <path d="M120 230q30 10 60 0" stroke="#d2a98d" strokeWidth="1.5" fill="none" />
+        <rect x="86" y="132" width="128" height="16" rx="4" fill="#d8b878" />
+        {long
+          ? <ellipse cx="150" cy="140" rx={r * 0.8} ry={r * 1.25} fill="url(#dia)" stroke="#9aa6b2" strokeWidth="1" />
+          : <circle cx="150" cy="140" r={r} fill="url(#dia)" stroke="#9aa6b2" strokeWidth="1" />}
+        <circle cx={150 - r * 0.3} cy={140 - r * 0.35} r={Math.max(2, r * 0.18)} fill="#fff" opacity=".9" />
+      </svg>
+      <div className="soh-ctl">
+        <div className="soh-val"><b>{ct.toFixed(2)}ct</b><span>≈ {mmFor(ct).toFixed(1)} mm across</span></div>
+        <input type="range" min="0.3" max="3" step="0.05" value={ct} onChange={(e) => setCt(Number(e.target.value))} aria-label="Carat weight" />
+        <div className="soh-marks">{[0.5, 1, 1.5, 2, 3].map((v) => <button key={v} type="button" className={Math.abs(ct - v) < 0.01 ? 'on' : ''} onClick={() => setCt(v)}>{v}ct</button>)}</div>
+        {carat > 0 && Math.abs(ct - carat) > 0.01 && <button type="button" className="soh-reset" onClick={() => setCt(carat)}>Back to this ring ({carat.toFixed(2)}ct)</button>}
+        <p className="muted small">Shown on an average ring finger (size N). Approximate, for guidance only.</p>
+      </div>
+    </div>
+  );
+}
+
+// Recently viewed: kept in this browser only.
+const RECENT_KEY = 'diamora-recent';
+const readRecent = () => { try { return JSON.parse(localStorage.getItem(RECENT_KEY)) || []; } catch { return []; } };
+function rememberViewed(p) {
+  const { gallery, description, video, ...card } = p;
+  const list = [card, ...readRecent().filter((x) => x.slug !== p.slug)].slice(0, 9);
+  try { localStorage.setItem(RECENT_KEY, JSON.stringify(list)); } catch {}
+}
+const LOOK = { engagement: ['wedding', 'Pair it with a band'], wedding: ['engagement', 'Pair it with an engagement ring'], earrings: ['necklaces', 'Complete the set'], necklaces: ['earrings', 'Complete the set'], bracelets: ['earrings', 'Complete the set'] };
+
 function Accordion({ title, children, open = false }) {
   return (
     <details className="acc" open={open}>
@@ -59,6 +120,8 @@ export default function Product() {
   const { slug } = useParams();
   const [p, setP] = useState(null);
   const [related, setRelated] = useState([]);
+  const [look, setLook] = useState([]);
+  const [recent, setRecent] = useState([]);
   const [metal, setMetal] = useState('yellow');
   const [purity, setPurity] = useState('14K');
   const [stone, setStone] = useState('lab');
@@ -74,6 +137,12 @@ export default function Product() {
     fetch(`/api/products/${slug}`).then((r) => r.json()).then((d) => {
       if (d.error) { setP({ missing: true }); return; }
       setP(d); setMetal(d.metal || 'yellow'); setStone(d.origin);
+      setRecent(readRecent().filter((x) => x.slug !== d.slug).slice(0, 4)); rememberViewed(d);
+      const lk = LOOK[d.category];
+      if (lk) fetch(`/api/products?category=${lk[0]}`).then((r) => r.json()).then((x) => {
+        const items = x.items || [];
+        setLook([...items.filter((i) => i.metal === d.metal), ...items.filter((i) => i.metal !== d.metal)].slice(0, 4));
+      }); else setLook([]);
       fetch(`/api/products?category=${d.category}`).then((r) => r.json()).then((x) => setRelated(x.items.filter((i) => i.slug !== slug).slice(0, 4)));
     }).catch(() => {});
   }, [slug]);
@@ -178,6 +247,8 @@ export default function Product() {
             <a href="/#consult" className="btn btn-outline">Book a consultation</a>
           </div>
 
+          <DeliveryEstimate ready={p.stock === 'ready'} />
+
           <ul className="perks">
             <li>🚚 <span><b>{dispatch}</b> Free insured, signature-required delivery</span></li>
             <li>↺ <span><b>30-day returns</b> Plus lifetime buyback (subject to terms)</span></li>
@@ -192,6 +263,7 @@ export default function Product() {
               <dt>Certificate</dt><dd>{p.report}</dd>
             </dl>
           </Accordion>
+          {p.carat > 0 && ['engagement', 'wedding'].includes(p.category) && <Accordion title="See the diamond size on a hand"><SizeOnHand key={p.slug} carat={p.carat} shape={p.shape} /></Accordion>}
           <Accordion title="Delivery & returns"><p>Free insured express delivery Australia-wide. 30-day change-of-mind returns on eligible items. Your Australian Consumer Law rights are not affected.</p></Accordion>
           <Accordion title="Lifetime buyback & exchange"><p>Get an itemised estimate based on gold weight, purity and approved diamond terms. Estimates are subject to inspection.</p></Accordion>
           <Accordion title="Care guide"><p>Clean gently with warm soapy water and a soft brush. Store separately to avoid scratches. Free annual clean & check.</p></Accordion>
@@ -206,10 +278,24 @@ export default function Product() {
         </button>
       </div>
 
+      {look.length > 0 && (
+        <section className="section-tight">
+          <h2 className="section-title left">{LOOK[p.category][1]}</h2>
+          <div className="product-grid">{look.map((r) => <ProductCard key={r.id} p={r} />)}</div>
+        </section>
+      )}
+
       {related.length > 0 && (
         <section className="section-tight">
           <h2 className="section-title left">You may also love</h2>
           <div className="product-grid">{related.map((r) => <ProductCard key={r.id} p={r} />)}</div>
+        </section>
+      )}
+
+      {recent.length > 0 && (
+        <section className="section-tight">
+          <h2 className="section-title left">Recently viewed</h2>
+          <div className="product-grid">{recent.map((r) => <ProductCard key={r.slug} p={r} />)}</div>
         </section>
       )}
     </main>

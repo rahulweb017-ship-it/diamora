@@ -1315,3 +1315,17 @@ a.ann-side { gap: 7px; }
   .craft-quality .container { grid-template-columns: 1fr; gap: 26px; }
   .craft-quality h2, .craft-faq h2 { font-size: 30px; }
 }
+/* Product page extras */
+.eta { display: flex; gap: 10px; align-items: flex-start; background: #f4efe6; padding: 12px 14px; margin: 18px 0 4px; font-size: 13.5px; }
+.eta svg { flex: none; color: var(--gold-d); margin-top: 1px; }
+.soh { display: grid; grid-template-columns: 180px 1fr; gap: 20px; align-items: center; padding: 6px 0 4px; }
+.soh svg { width: 100%; background: #f6f2ec; }
+.soh-val b { font-family: var(--serif); font-size: 28px; font-weight: 500; margin-right: 8px; }
+.soh-val span { color: var(--muted); font-size: 13px; }
+.soh input[type=range] { width: 100%; accent-color: var(--gold); margin: 10px 0; }
+.soh-marks { display: flex; flex-wrap: wrap; gap: 6px; }
+.soh-marks button { border: 1px solid var(--line); background: #fff; padding: 5px 10px; font-size: 12px; cursor: pointer; }
+.soh-marks button.on { border-color: var(--charcoal); background: var(--charcoal); color: #fff; }
+.soh-reset { background: none; border: 0; padding: 0; margin-top: 10px; color: var(--gold-d); text-decoration: underline; cursor: pointer; font-size: 13px; }
+.soh .small { margin-top: 8px; }
+@media (max-width: 480px) { .soh { grid-template-columns: 120px 1fr; gap: 14px; } .soh-val b { font-size: 22px; } }

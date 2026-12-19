@@ -56,6 +56,7 @@ const MENU = [
   },
   { label: 'Ready to Ship', to: `${ENG}?stock=ready` },
   { label: 'Design Your Own', to: '/design-your-own' },
+  { label: 'Our Craft', to: '/our-craft' },
   { label: 'Sale', to: '/shop/sale', accent: true },
 ];
 
