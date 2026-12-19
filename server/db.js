@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
+import { buybackOf } from './rules.js';
 import { products as seedProducts } from './data.js';
 
 export const PERMISSIONS = {
@@ -130,9 +131,36 @@ function fresh() {
         paypal: { enabled: true, label: 'PayPal' },
         zip: { enabled: false, label: 'Zip Pay' },
       },
-      buyback: { goldPricePerGram: { '9K': 52, '14K': 80, '18K': 104 }, diamondPercent: 50, goldPercent: 90, updatedAt: new Date().toISOString() },
     },
   };
+}
+
+// The client's photos and videos sorted by metal colour (made from the original folders).
+let METAL_MEDIA = {};
+try { METAL_MEDIA = JSON.parse(fs.readFileSync(path.join(path.dirname(FILE), 'catalog-media.json'), 'utf8')); } catch {}
+const withMetalMedia = (p) => {
+  const own = METAL_MEDIA[String(p.slug).toUpperCase()];
+  // Only when the photos are still the imported ones: photos chosen in the admin panel are never replaced.
+  if (p.metalMedia || !own || !(p.gallery || []).every((g) => g.startsWith('/uploads/catalog/'))) return p;
+  return { ...p, metalMedia: own };
+};
+
+const defaultFounding = () => ({ enabled: true, launchDate: '', months: 12, percent: 60, policyVersion: 'Draft 1' });
+const DEFAULT_HOURS = 'Mon–Fri 10am–6pm · Sat 10am–4pm (Sydney time)';
+
+// Sample orders only: fill in the details that real orders save (stone type, ring size, price paid, buyback).
+function completeDemoOrder(o, products, i) {
+  if (!o.demo || o.items.every((l) => l.paid !== undefined)) return false;
+  for (const l of o.items) {
+    const p = products.find((x) => x.slug === l.slug);
+    l.stone = l.stone || p?.origin || 'lab';
+    if (!l.size && ['engagement', 'wedding'].includes(p?.category)) l.size = 'KLMNOP'[i % 6];
+    l.was = l.was ?? l.price;
+    l.paid = l.price * l.qty;
+    l.buyback = buybackOf(l.paid);
+  }
+  o.founding = { percent: 60, policyVersion: 'Sample', enrolledAt: o.createdAt };
+  return true;
 }
 
 let db;
@@ -149,13 +177,24 @@ export function load() {
   if (db.products.some((p) => p.stoneChoice === undefined)) { db.products = db.products.map(withStones); changed = true; }
   // Add the client's own products (codes from catalog.json) that are not in the store yet.
   // Existing products and admin edits are never touched.
-  const have = new Set(db.products.map((p) => p.sku));
+  if (!db.deletedSkus) { db.deletedSkus = []; changed = true; }
+  const have = new Set([...db.products.map((p) => p.sku), ...db.products.map((p) => p.slug.toUpperCase()), ...db.deletedSkus]);
   let nextId = Math.max(0, ...db.products.map((p) => Number(p.id) || 0)) + 1;
   const add = seedProducts.filter((p) => /^MJR/.test(p.sku) && !have.has(p.sku));
   if (add.length) {
     db.products.push(...add.map((p) => ({ ...withStones(p), id: nextId++, inventory: 0, status: 'active', video: p.video || '' })));
     changed = true;
   }
+  for (const [i, p] of db.products.entries()) { const n = withMetalMedia(p); if (n !== p) { db.products[i] = n; changed = true; } }
+  for (const k of ['buybackRequests', 'buybackHistory']) if (!db[k]) { db[k] = []; changed = true; }
+  const S = db.settings;
+  if (!S.founding) { S.founding = defaultFounding(); changed = true; }
+  if (!S.hours) { S.hours = DEFAULT_HOURS; changed = true; }
+  if (!S.policiesApproved) { S.policiesApproved = {}; changed = true; }
+  if (S.buyback) { delete S.buyback; changed = true; } // old gold-weight rates
+  db.orders.forEach((o, i) => { if (completeDemoOrder(o, db.products, i)) changed = true; });
+  // The consultation form is now its own booking page.
+  for (const x of db.slides) for (const c of [x.cta1, x.cta2]) if (c?.link === '/#consult') { c.link = /design/i.test(c.label) ? '/design-your-own' : '/book'; changed = true; }
   if (changed) save();
   return db;
 }
@@ -164,4 +203,4 @@ export function log(user, text) {
   db.activity = db.activity.slice(0, 200);
 }
 export function save() { fs.writeFileSync(FILE, JSON.stringify(db, null, 2)); }
-export function reset() { db = fresh(); save(); return db; }
+export function reset() { db = fresh(); save(); db = undefined; return load(); }

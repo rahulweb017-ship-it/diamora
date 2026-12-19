@@ -3,6 +3,8 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useStore } from '../store.jsx';
 import { aud } from '../components/ProductCard.jsx';
 import { img } from '../images.js';
+import { metalLine } from '../rules.js';
+import Privileges from './Privileges.jsx';
 
 const STATES = ['NSW', 'VIC', 'QLD', 'WA', 'SA', 'TAS', 'ACT', 'NT'];
 const STATUS = { paid: 'Confirmed', processing: 'Being crafted', shipped: 'Shipped', delivered: 'Delivered', refunded: 'Refunded', pending_payment: 'Awaiting payment', cancelled: 'Cancelled' };
@@ -46,7 +48,7 @@ function AuthForms() {
           {mode === 'join' && <p className="muted small">By creating an account you agree to our Terms and Privacy Policy.</p>}
         </form>
         <ul className="auth-perks">
-          <li>✦ Order tracking & history</li><li>✦ Saved addresses for faster checkout</li><li>✦ Members-only previews and offers</li><li>✦ Lifetime buyback records in one place</li>
+          <li>✦ Order tracking & history</li><li>✦ Saved addresses for faster checkout</li><li>✦ Members-only previews and offers</li><li>✦ Your Lifetime Buyback amounts and requests</li>
         </ul>
       </div>
     </main>
@@ -56,11 +58,15 @@ function AuthForms() {
 function Dashboard() {
   const { customer, custToken, signOut, setCustomer, wish } = useStore();
   const [orders, setOrders] = useState(null);
-  const [tab, setTab] = useState('orders');
+  const [params, setParams] = useSearchParams();
+  const tab = params.get('tab') || 'orders';
+  const setTab = (t) => setParams(t === 'orders' ? {} : { tab: t });
+  const [requests, setRequests] = useState([]);
+  const [statuses, setStatuses] = useState({});
   const [f, setF] = useState({ name: customer.name, phone: customer.phone || '', marketing: customer.marketing, ...{ address: '', city: '', state: 'NSW', postcode: '', ...customer.address } });
   const [saved, setSaved] = useState(false);
 
-  useEffect(() => { fetch('/api/account', { headers: { Authorization: `Bearer ${custToken}` } }).then((r) => r.json()).then((d) => setOrders(d.orders || [])); }, [custToken]);
+  useEffect(() => { fetch('/api/account', { headers: { Authorization: `Bearer ${custToken}` } }).then((r) => r.json()).then((d) => { setOrders(d.orders || []); setRequests(d.requests || []); setStatuses(d.statuses || {}); }); }, [custToken]);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
   const save = async (e) => {
     e.preventDefault();
@@ -75,7 +81,7 @@ function Dashboard() {
         <button className="btn btn-outline" onClick={signOut}>Sign out</button>
       </div>
       <div className="acct-tabs">
-        {[['orders', 'Orders'], ['details', 'Details & address'], ['wishlist', `Wishlist (${wish.length})`]].map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
+        {[['orders', 'Orders'], ['privileges', 'My Lifetime Privileges'], ['details', 'Details & address'], ['wishlist', `Wishlist (${wish.length})`]].map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}
       </div>
 
       {tab === 'orders' && (orders === null ? <p className="muted">Loading…</p> : orders.length === 0 ? (
@@ -84,11 +90,13 @@ function Dashboard() {
         <div key={o.id} className="acct-order">
           <div className="ao-head"><b>{o.id}</b><span className="muted">{new Date(o.createdAt).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' })}</span><span className={`ao-status s-${o.status}`}>{STATUS[o.status] || o.status}</span><b className="ao-total">{aud(o.total)}</b></div>
           {o.items.map((l, i) => (
-            <div key={i} className="ao-line"><img src={img(l.image, 120, 120)} alt="" /><span>{l.name}<small>{l.stone ? `${l.stone === 'lab' ? 'Lab Grown' : 'Natural'} · ` : ''}{l.metal} gold · {l.purity}{l.size ? ` · Size ${l.size}` : ''}</small></span></div>
+            <div key={i} className="ao-line"><img src={img(l.image, 120, 120)} alt="" /><span>{l.name}<small>{l.stone ? `${l.stone === 'lab' ? 'Lab Grown' : 'Natural'} · ` : ''}{metalLine(l.metal, l.purity)}{l.size ? ` · Size ${l.size}` : ''}</small></span></div>
           ))}
           {o.tracking && <p className="small">Tracking: <b>{o.tracking}</b></p>}
         </div>
       )))}
+
+      {tab === 'privileges' && (orders === null ? <p className="muted">Loading…</p> : <Privileges orders={orders} requests={requests} statuses={statuses} token={custToken} onRequest={(r) => setRequests([r, ...requests])} />)}
 
       {tab === 'details' && (
         <form className="acct-form" onSubmit={save}>

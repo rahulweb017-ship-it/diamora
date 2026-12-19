@@ -1,6 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { api, aud, fmtTime, Badge, STATUS, METHOD } from './api.jsx';
+import { Link, useSearchParams } from 'react-router-dom';
+import { useStoreInfo } from '../storeInfo.js';
+import { printInvoice } from '../invoice.js';
+import { gstOf, metalLine } from '../rules.js';
+import { useMe } from './Admin.jsx';
+import { api, aud, aud2, fmtTime, Badge, STATUS, METHOD } from './api.jsx';
 
 const FLOW = ['paid', 'processing', 'shipped', 'delivered'];
 
@@ -8,8 +12,16 @@ function OrderPanel({ o, onSave, onClose }) {
   const [tracking, setTracking] = useState(o.tracking || '');
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
-  const update = async (body) => { setBusy(true); await onSave(o.id, body); setBusy(false); };
-  const next = FLOW[FLOW.indexOf(o.status) + 1];
+  const [err, setErr] = useState('');
+  const info = useStoreInfo();
+  const { can } = useMe();
+  const run = async (fn) => { setBusy(true); setErr(''); try { await fn(); } catch (e) { setErr(e.message); } setBusy(false); };
+  const update = (body) => run(() => onSave(o.id, body));
+  const at = FLOW.indexOf(o.status);
+  const next = at >= 0 ? FLOW[at + 1] : null;
+  const prev = at > 0 ? FLOW[at - 1] : null;
+  const buyback = o.founding ? o.items.reduce((n, l) => n + Math.round((l.buyback || 0) * 100), 0) / 100 : 0;
+  const mail = `mailto:${o.customer.email}?subject=${encodeURIComponent(`Your DIAMORA order ${o.id}`)}&body=${encodeURIComponent(`Hi ${o.customer.name.split(' ')[0]},\n\n`)}`;
 
   return (
     <aside className="ad-panel">
@@ -22,27 +34,33 @@ function OrderPanel({ o, onSave, onClose }) {
         </div>
         <div className="btn-row-ad">
           {next && <button className="ad-btn primary" disabled={busy} onClick={() => update({ status: next, tracking })}>Mark as {STATUS[next][0].toLowerCase()}</button>}
-          {!['refunded', 'cancelled', 'pending_payment'].includes(o.status) && (
-            <button className="ad-btn danger" disabled={busy} onClick={async () => { if (confirm(`Refund ${aud(o.total)} to ${o.customer.name}?`)) { setBusy(true); await onSave(o.id, null, true); setBusy(false); } }}>Refund</button>
-          )}
-          {o.status === 'pending_payment' && <button className="ad-btn" onClick={() => update({ status: 'cancelled' })}>Cancel</button>}
+          {prev && <button className="ad-btn" disabled={busy} onClick={() => { if (confirm(`Move ${o.id} back to “${STATUS[prev][0]}”?`)) update({ status: prev }); }}>Move back to {STATUS[prev][0].replace(' — to fulfil', '').toLowerCase()}</button>}
+          {['shipped', 'delivered'].includes(o.status) && <button className="ad-btn danger" disabled={busy} onClick={() => { if (confirm(`Refund ${aud(o.total)} to ${o.customer.name}? The order is marked as refunded.`)) run(() => onSave(o.id, null, {})); }}>Refund</button>}
+          {['paid', 'processing'].includes(o.status) && <button className="ad-btn danger" disabled={busy} onClick={() => { if (confirm(`Cancel ${o.id} and refund ${aud(o.total)} to ${o.customer.name}? Stock is put back.`)) run(() => onSave(o.id, null, { cancel: true })); }}>Cancel and refund</button>}
+          {o.status === 'pending_payment' && <button className="ad-btn danger" disabled={busy} onClick={() => { if (confirm(`Cancel ${o.id}? It has not been paid.`)) update({ status: 'cancelled' }); }}>Cancel order</button>}
+        </div>
+        {err && <p className="ad-err">{err}</p>}
+        <div className="btn-row-ad">
+          <button className="ad-btn" disabled={!info.storeName} onClick={() => printInvoice(o, info)}>Print invoice</button>
+          <a className="ad-btn" href={mail}>Email customer</a>
         </div>
 
         <h4>Items</h4>
         {o.items.map((l, i) => (
           <div className="line" key={i}>
             <img src={`${l.image}?w=90&h=90&fit=crop`} alt="" />
-            <span><b>{l.name}</b><small>{l.metal} gold · {l.purity}{l.size ? ` · Size ${l.size}` : ''} · Qty {l.qty}</small></span>
+            <span><b>{l.name}</b><small>{[{ lab: 'Lab Grown', natural: 'Natural' }[l.stone], metalLine(l.metal, l.purity), l.size && `Size ${l.size}`, `Qty ${l.qty}`].filter(Boolean).join(' · ')}</small></span>
             <b>{aud(l.price * l.qty)}</b>
           </div>
         ))}
         <div className="sum"><span>Subtotal</span><span>{aud(o.subtotal)}</span></div>
         {o.discount > 0 && <div className="sum"><span>Discount {o.discountCode}</span><span>−{aud(o.discount)}</span></div>}
         <div className="sum"><span>Shipping</span><span>Free</span></div>
-        <div className="sum total"><span>Total (incl. {aud(Math.round(o.total / 11))} GST)</span><span>{aud(o.total)}</span></div>
+        <div className="sum total"><span>Total (incl. {aud2(gstOf(o.total))} GST)</span><span>{aud(o.total)}</span></div>
+        {o.founding && <p className="ad-muted small">Founding Customer · Lifetime Buyback amount {aud2(buyback)} · policy {o.founding.policyVersion}</p>}
 
         <div className="two">
-          <div><h4>Customer</h4><p>{o.customer.name}<br /><a href={`mailto:${o.customer.email}`}>{o.customer.email}</a><br />{o.customer.phone}</p></div>
+          <div><h4>Customer</h4><p>{can('customers') ? <Link className="ad-link" to={`/admin/customers/${encodeURIComponent(o.customer.email)}`}>{o.customer.name}</Link> : o.customer.name}<br /><a href={`mailto:${o.customer.email}`}>{o.customer.email}</a><br />{o.customer.phone}</p></div>
           <div><h4>Ship to</h4><p>{o.shipping.address}<br />{o.shipping.city} {o.shipping.state} {o.shipping.postcode}</p></div>
         </div>
         <h4>Payment</h4>
@@ -82,7 +100,7 @@ export default function Orders() {
   const open = orders.find((o) => o.id === openId);
 
   const save = async (id, body, refund) => {
-    const o = refund ? await api(`/orders/${id}/refund`, { method: 'POST' }) : await api(`/orders/${id}`, { method: 'PUT', body });
+    const o = refund ? await api(`/orders/${id}/refund`, { method: 'POST', body: refund }) : await api(`/orders/${id}`, { method: 'PUT', body });
     setOrders((os) => os.map((x) => (x.id === id ? o : x)));
   };
   const setParam = (k, v) => { const n = new URLSearchParams(params); v ? n.set(k, v) : n.delete(k); setParams(n); };
@@ -96,7 +114,7 @@ export default function Orders() {
 
   return (
     <>
-      <div className="ad-head"><div><h1>Orders</h1><p className="ad-muted">{orders.length} orders · click a row to fulfil, add tracking or refund.</p></div><button className="ad-btn" onClick={exportCsv}>Export CSV</button></div>
+      <div className="ad-head"><div><h1>Orders</h1><p className="ad-muted">{orders.length} orders · click a row to fulfil, print an invoice, email the customer, cancel or refund.</p></div><button className="ad-btn" onClick={exportCsv}>Export CSV</button></div>
       <div className="tabs">
         <button className={!status ? 'on' : ''} onClick={() => setParam('status', '')}>All <i>{orders.length}</i></button>
         {Object.keys(STATUS).filter((s) => counts[s]).map((s) => <button key={s} className={status === s ? 'on' : ''} onClick={() => setParam('status', s)}>{STATUS[s][0]} <i>{counts[s]}</i></button>)}

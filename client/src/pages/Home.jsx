@@ -4,29 +4,35 @@ import ProductCard from '../components/ProductCard.jsx';
 import HeroSlider from '../components/HeroSlider.jsx';
 import { ShapeIcon } from '../components/Icons.jsx';
 import { IMG, img } from '../images.js';
+import { FoundingBanner } from './LifetimeBuyback.jsx';
 
 const SHAPES = ['round', 'oval', 'emerald', 'pear', 'princess', 'cushion', 'marquise', 'radiant'];
 
 const CONFIDENCE = [
   ['M12 2 3 9l9 13 9-13-9-7Z M3 9h18', 'Certified diamonds', 'IGI / GIA where applicable'],
   ['M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6l7-3Z', 'Lifetime warranty', 'On manufacturing'],
-  ['M4 12a8 8 0 1 0 3-6.2M4 4v4h4', 'Lifetime buyback', 'Subject to terms'],
+  ['M4 12a8 8 0 1 0 3-6.2M4 4v4h4', 'Lifetime Buyback', 'For Founding Customers'],
   ['M3 7h13v10H3z M16 10h3l2 3v4h-5', 'Insured delivery', 'Free, signature required'],
-  ['M5 4h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2Z', 'Australian specialists', 'Phone, chat & video'],
+  ['M5 4h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 6a2 2 0 0 1 2-2Z', 'Australian specialists', 'Phone & video'],
 ];
 
 const CATS = [['Engagement', '/shop/engagement'], ['Wedding', '/shop/wedding'], ['Earrings', '/shop/earrings'], ['Necklaces', '/shop/necklaces'], ['Bracelets', '/shop/bracelets'], ['Loose Diamonds', '/shop/engagement?origin=lab']];
 const BUDGETS = [['Under $1,500', 1500], ['Under $2,500', 2500], ['Under $4,000', 4000], ['$4,000+', '']];
 
+const CRAFT = [['Design and CAD', 'Your ring is drawn and modelled in 3D.'], ['Diamond selection', 'Each stone is chosen and checked by eye.'], ['Wax or resin model', 'A precise model of the final piece.'], ['Gold casting', 'Molten gold takes the shape of the model.'], ['Filing', 'A goldsmith refines every edge by hand.'], ['Setting', 'Diamonds are set under a microscope.'], ['Polishing and quality check', 'Polished, measured and inspected.'], ['Certification and packaging', 'Boxed with its report, insured and sent.']];
+function CraftBand() {
+  return (
+    <section className="craft-band">
+      <div className="container">
+        <div className="section-head center-head"><p className="eyebrow">Our Craft</p><h2 className="section-title">From Design to Diamond</h2></div>
+        <ol>{CRAFT.map(([t, d], i) => <li key={t}><span className="num">{i + 1}</span><h3>{t}</h3><p>{d}</p></li>)}</ol>
+        <Link to="/our-craft" className="btn">Watch how we make your jewellery</Link>
+      </div>
+    </section>
+  );
+}
+
 function Consult() {
-  const [state, setState] = useState('idle');
-  const submit = async (e) => {
-    e.preventDefault();
-    const f = new FormData(e.target);
-    setState('sending');
-    const r = await fetch('/api/enquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(f)) }).catch(() => null);
-    setState(r?.ok ? 'done' : 'error');
-  };
   return (
     <section className="consult" id="consult">
       <div className="consult-img"><img src={img(IMG.couple, 1000, 800)} alt="Couple holding hands wearing rings" loading="lazy" /></div>
@@ -39,16 +45,7 @@ function Consult() {
           <li><b>03</b><span><strong>Approve your CAD</strong>See it before we craft it, in Australian sizing.</span></li>
         </ol>
         <Link to="/design-your-own" className="btn" style={{ marginBottom: 22 }}>Start designing →</Link>
-        {state === 'done' ? (
-          <p className="ok">Thank you — a DIAMORA specialist will be in touch within one business day.</p>
-        ) : (
-          <form className="consult-form" onSubmit={submit}>
-            <input name="name" placeholder="Your name" required aria-label="Your name" />
-            <input name="email" type="email" placeholder="Email" required aria-label="Email" />
-            <button className="btn" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Book a free consultation'}</button>
-            {state === 'error' && <small className="err">Something went wrong — please try again.</small>}
-          </form>
-        )}
+        <p className="muted">Prefer to talk it through? <Link to="/book" className="link">Book a free video or phone consultation</Link>.</p>
       </div>
     </section>
   );
@@ -65,6 +62,7 @@ export default function Home() {
   return (
     <main>
       <HeroSlider />
+      <FoundingBanner />
 
       {/* Confidence */}
       <section className="confidence">
@@ -153,7 +151,7 @@ export default function Home() {
         <div className="container gift-copy">
           <p className="eyebrow">The Gift Edit</p>
           <h2>Give something brilliant this Christmas</h2>
-          <p>Order by 20 December for insured express delivery before Christmas.</p>
+          {new Date() < new Date(new Date().getFullYear(), 11, 21) && <p>Order by 20 December for insured express delivery before Christmas.</p>}
           <Link to="/shop/earrings" className="btn btn-light">Shop Gifts</Link>
         </div>
       </section>
@@ -178,12 +176,14 @@ export default function Home() {
             <h2 className="section-title">More than a purchase</h2>
           </div>
           <div className="promise-grid">
-            <div><span className="num">01</span><h4>Lifetime Buyback & Exchange</h4><p>A transparent, itemised estimate based on gold weight and approved diamond terms — clearly separated from a confirmed quote.</p><Link to="/policies/buyback" className="link">How it works</Link></div>
+            <div><span className="num">01</span><h4>Lifetime Buyback & Exchange</h4><p>Founding Customers can sell back, exchange or upgrade for 60% of the original purchase price, excluding GST. Fixed for life.</p><Link to="/lifetime-buyback" className="link">How it works</Link></div>
             <div><span className="num">02</span><h4>Lifetime Warranty</h4><p>We stand behind our craftsmanship for life, in addition to your rights under the Australian Consumer Law.</p><Link to="/policies/warranty" className="link">Warranty details</Link></div>
             <div><span className="num">03</span><h4>30-Day Returns</h4><p>Changed your mind? Return eligible pieces within 30 days in original condition.</p><Link to="/policies/returns" className="link">Returns policy</Link></div>
           </div>
         </div>
       </section>
+
+      <CraftBand />
 
       <Consult />
 

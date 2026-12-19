@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api, aud, fmtDate } from './api.jsx';
 
-const CATS = { engagement: 'Engagement rings', wedding: 'Wedding rings', earrings: 'Earrings', necklaces: 'Necklaces', bracelets: 'Bracelets' };
+import { CATEGORIES as CATS } from '../rules.js';
 const toLocal = (iso) => (iso ? new Date(new Date(iso).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '');
 const fromLocal = (v) => (v ? new Date(v).toISOString() : null);
 
@@ -42,7 +42,7 @@ function Editor({ promo, products, onClose, onSaved }) {
       <form onSubmit={save}>
         <div className="panel-head"><h2>{isNew ? 'New promotion' : `Edit “${promo.name}”`}</h2><button type="button" className="ad-x" onClick={onClose} aria-label="Close">✕</button></div>
         <div className="panel-body">
-          <label className="fld"><span>Promotion name</span><input required value={f.name} onChange={set('name')} placeholder="e.g. Mother’s Day Sale" /></label>
+          <label className="fld"><span>Promotion name (internal)</span><input required value={f.name} onChange={set('name')} placeholder="e.g. Mother’s Day Sale" /><small>Only your team sees this. Customers see the product badge below.</small></label>
 
           <h4>Discount</h4>
           <div className="ed-grid">
@@ -77,7 +77,7 @@ function Editor({ promo, products, onClose, onSaved }) {
 
           <h4>On the website</h4>
           <div className="ed-grid">
-            <label className="fld"><span>Product badge</span><input value={f.badge} maxLength={30} onChange={set('badge')} placeholder="e.g. Sale −15%" /><small>Shown on product photos and next to the price.</small></label>
+            <label className="fld"><span>Product badge</span><input value={f.badge} maxLength={30} onChange={set('badge')} placeholder="e.g. Sale −15%" /><small>Shown on product photos and next to the price. If empty, the discount is shown, for example “15% off”.</small></label>
             <label className="fld"><span>Announcement bar text (optional)</span><input value={f.banner} maxLength={120} onChange={set('banner')} placeholder="e.g. 15% off earrings this weekend" /><small>Added to the top bar while the promotion is live.</small></label>
           </div>
           <label className="check-ad"><input type="checkbox" checked={f.active} onChange={set('active')} /> Active</label>
@@ -129,6 +129,7 @@ export default function Promotions() {
                   <td data-l="Schedule" className="ad-muted">{x.start ? fmtDate(x.start) : 'Now'} → {x.end ? fmtDate(x.end) : 'No end'}</td>
                   <td data-l="Status"><span className={`badge ${col}`}>{st}</span></td>
                   <td data-l="" className="actions" onClick={(e) => e.stopPropagation()}>
+                    <button className="ad-link" onClick={() => setEdit(x)}>Edit</button>
                     <button className="ad-link" onClick={() => quick(x, { active: !x.active })}>{x.active ? 'Pause' : 'Activate'}</button>
                     <button className="ad-link muted" onClick={() => remove(x)}>Delete</button>
                   </td>

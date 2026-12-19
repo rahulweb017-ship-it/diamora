@@ -18,13 +18,19 @@ import Craft from './pages/Craft.jsx';
 import Guide, { GuideHub, GuideArticle } from './pages/Guide.jsx';
 import { About, Contact, Faq, Education, SizeGuide, TrackOrder, Policy } from './pages/Info.jsx';
 import Checkout from './pages/Checkout.jsx';
+import Book from './pages/Book.jsx';
+import LifetimeBuyback from './pages/LifetimeBuyback.jsx';
+import { NotFound, Seo } from './components/Seo.jsx';
 import OrderConfirmed from './pages/OrderConfirmed.jsx';
 const Admin = lazy(() => import('./admin/Admin.jsx'));
 import './styles.css';
 
 function ScrollTop() {
-  const { pathname } = useLocation();
-  useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    const el = hash && document.getElementById(hash.slice(1));
+    if (el) el.scrollIntoView(); else window.scrollTo(0, 0);
+  }, [pathname, hash]);
   return null;
 }
 
@@ -45,6 +51,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       <StoreProvider>
         <ScrollTop />
+        <Seo />
         <Shell>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -70,7 +77,10 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           <Route path="/wishlist" element={<Wishlist />} />
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/order/:id" element={<OrderConfirmed />} />
+          <Route path="/book" element={<Book />} />
+          <Route path="/lifetime-buyback" element={<LifetimeBuyback />} />
           <Route path="/admin/*" element={<Suspense fallback={null}><Admin /></Suspense>} />
+          <Route path="*" element={<NotFound />} />
         </Routes>
         </Shell>
       </StoreProvider>

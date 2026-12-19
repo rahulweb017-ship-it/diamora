@@ -70,12 +70,14 @@ export default function Dashboard() {
 
       {!s ? <p className="ad-muted">Loading…</p> : (
         <>
-          {(s.toFulfil > 0 || s.lowStock.length > 0 || s.newEnquiries > 0) && (
+          {(s.toFulfil > 0 || s.inWorkshop > 0 || s.lowStock.length > 0 || s.newEnquiries > 0 || s.newRequests > 0) && (
             <div className="todo">
               <b>To do</b>
-              {s.toFulfil > 0 && can('orders') && <Link to="/admin/orders?status=paid">📦 {s.toFulfil} orders waiting to be fulfilled</Link>}
+              {s.toFulfil > 0 && can('orders') && <Link to="/admin/orders?status=paid">📦 {s.toFulfil} paid {s.toFulfil === 1 ? 'order' : 'orders'} to fulfil</Link>}
+              {s.inWorkshop > 0 && can('orders') && <Link to="/admin/orders?status=processing">🔨 {s.inWorkshop} in the workshop</Link>}
+              {s.newRequests > 0 && can('buyback') && <Link to="/admin/buyback">↺ {s.newRequests} new buyback {s.newRequests === 1 ? 'request' : 'requests'}</Link>}
               {s.lowStock.length > 0 && can('products') && <Link to="/admin/products">⚠️ {s.lowStock.length} ready-to-ship items low on stock</Link>}
-              {s.newEnquiries > 0 && can('enquiries') && <Link to="/admin/enquiries">💬 {s.newEnquiries} new consultation requests</Link>}
+              {s.newEnquiries > 0 && can('enquiries') && <Link to="/admin/enquiries">💬 {s.newEnquiries} new {s.newEnquiries === 1 ? 'enquiry or booking' : 'enquiries and bookings'}</Link>}
             </div>
           )}
 
@@ -96,7 +98,7 @@ export default function Dashboard() {
               <Chart days={s.days} metric={metric} />
             </section>
             <section className="card-ad">
-              <h3>Order pipeline</h3>
+              <h3>Order pipeline: all orders</h3>
               <div className="pipeline">
                 {['paid', 'processing', 'shipped', 'delivered', 'refunded'].map((k) => (
                   <Link key={k} to={`/admin/orders?status=${k}`} className="pipe"><Badge status={k} /><b>{s.statusCounts[k] || 0}</b></Link>

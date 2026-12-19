@@ -63,8 +63,8 @@ const STEPS = [
   {
     n: '09', title: 'Ready for you',
     lead: 'Packaged, insured and delivered.',
-    text: 'Your ring is presented in a DIAMORA box and delivered with free insured shipping across Australia, backed by our 30-day returns, lifetime warranty and lifetime buyback (subject to terms).',
-    facts: ['Free insured delivery', '30-day returns (subject to terms)'],
+    text: 'Your ring is presented in a DIAMORA box and delivered with free insured shipping across Australia, backed by our lifetime manufacturing warranty and, for Founding Customers, the Lifetime Buyback.',
+    facts: ['Free insured delivery', 'Lifetime manufacturing warranty'],
     media: { type: 'video', src: '/uploads/catalog/MJR2605206/video.mp4', poster: '/uploads/catalog/MJR2605206/1.jpg' },
   },
 ];

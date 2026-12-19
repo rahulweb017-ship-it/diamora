@@ -62,7 +62,7 @@ export const ARTICLES = [
     sections: [
       { h: 'High-set', p: ['The diamond sits well above the band. More light enters the stone and it looks dramatic — and a straight wedding band can sit right underneath.'], tips: ['Maximum light and visibility', 'More likely to catch on clothing and gloves'] },
       { h: 'Low-set', p: ['The diamond sits close to the finger. It’s protected and comfortable — ideal for active lifestyles, healthcare workers and anyone who works with their hands.'], tips: ['Snag-free and secure', 'Often needs a curved band to sit flush'] },
-      { h: 'Our advice', p: ['If unsure, choose a medium profile. Tell us about their lifestyle and we’ll recommend a height during your consultation.'], cta: ['Book a consultation', '/#consult'] },
+      { h: 'Our advice', p: ['If unsure, choose a medium profile. Tell us about their lifestyle and we’ll recommend a height during your consultation.'], cta: ['Book a consultation', '/book'] },
     ] },
 
   { slug: 'claws-and-prongs', cat: 'Settings & styles', date: '2026-09-30', mins: 4, img: P.ring5,
@@ -80,7 +80,7 @@ export const ARTICLES = [
     sections: [
       { h: 'Are lab diamonds real?', p: ['Yes. A lab grown diamond is pure carbon with the same crystal structure, hardness and sparkle as a natural one. Even experts need specialist equipment to tell them apart.'] },
       { h: 'How they differ', list: [['Origin', 'Natural: formed underground over billions of years. Lab: grown in weeks.'], ['Price', 'Lab Grown usually costs 50–70% less for the same specs.'], ['Rarity', 'Natural diamonds are finite; lab diamonds are not.'], ['Resale', 'Natural diamonds generally hold value better.']] },
-      { h: 'How to choose', p: ['If size and sparkle for your budget matter most, lab grown makes sense. If rarity and heritage matter, choose natural. Every DIAMORA stone is clearly labelled, and both are covered by our buyback, subject to terms.'], cta: ['Compare side by side', '/education#lab-vs-natural'] },
+      { h: 'How to choose', p: ['If size and sparkle for your budget matter most, lab grown makes sense. If rarity and heritage matter, choose natural. Every DIAMORA stone is clearly labelled, and both are included in our Founding Customer Lifetime Buyback.'], cta: ['Compare side by side', '/education#lab-vs-natural'] },
     ] },
 
   { slug: 'diamond-shapes-for-your-hand', cat: 'Diamonds', date: '2026-09-02', mins: 5, img: P.marquise,

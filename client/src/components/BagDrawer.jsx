@@ -2,12 +2,13 @@ import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '../store.jsx';
 import { img } from '../images.js';
-import { aud } from './ProductCard.jsx';
-
-const METAL = { yellow: 'Yellow gold', white: 'White gold', rose: 'Rose gold', mixed: 'Mixed metal (two-tone)' };
+import { aud, aud2 } from './ProductCard.jsx';
+import { buybackOf, metalLine } from '../rules.js';
+import { useStoreInfo } from '../storeInfo.js';
 
 export default function BagDrawer() {
   const nav = useNavigate();
+  const { founding, methods } = useStoreInfo();
   const { bag, bagOpen, setBagOpen, removeFromBag, setQty, subtotal, bagCount } = useStore();
   useEffect(() => {
     if (!bagOpen) return;
@@ -36,7 +37,7 @@ export default function BagDrawer() {
                   <img src={img(x.image, 160, 160)} alt="" />
                   <div>
                     <Link to={`/product/${x.slug}`} onClick={() => setBagOpen(false)} className="bag-name">{x.name}</Link>
-                    <small>{x.stone ? `${x.stone === 'lab' ? 'Lab Grown' : 'Natural'} · ` : ''}{METAL[x.metal]} · {x.purity}{x.size ? ` · Size ${x.size}` : ''}</small>
+                    <small>{x.stone ? `${x.stone === 'lab' ? 'Lab Grown' : 'Natural'} · ` : ''}{metalLine(x.metal, x.purity)}{x.size ? ` · Size ${x.size}` : ''}</small>
                     <div className="qty">
                       <button onClick={() => setQty(x.key, x.qty - 1)} aria-label="Decrease quantity">−</button>
                       <span>{x.qty}</span>
@@ -51,7 +52,8 @@ export default function BagDrawer() {
             <div className="bag-foot">
               <div className="row"><span>Subtotal</span><b>{aud(subtotal)}</b></div>
               <div className="row muted small"><span>Insured delivery</span><span>Free</span></div>
-              <p className="muted small">Total includes GST. Afterpay: 4 payments of {aud(subtotal / 4)}.</p>
+              {founding.open && <div className="bag-bb"><span>Your Lifetime Buyback amount</span><b>{aud2(buybackOf(subtotal, founding.percent))}</b><small>{founding.percent}% excluding GST, for Founding Customers. <Link to="/lifetime-buyback" onClick={() => setBagOpen(false)} className="link">How it works</Link></small></div>}
+              <p className="muted small">Total includes GST.{methods.some((m) => m.id === 'afterpay') && ` Afterpay: 4 payments of ${aud2(subtotal / 4)}.`}</p>
               <button className="btn wide" onClick={() => { setBagOpen(false); nav('/checkout'); }}>Secure Checkout</button>
               <button className="btn btn-outline wide" onClick={() => setBagOpen(false)}>Continue shopping</button>
             </div>

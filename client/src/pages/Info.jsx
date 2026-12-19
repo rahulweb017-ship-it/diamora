@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { IMG, img } from '../images.js';
 import { aud } from '../components/ProductCard.jsx';
-
-// Placeholder contact details — swap for DIAMORA's real ones before launch.
-export const CONTACT = { phone: '1300 000 000', tel: '1300000000', email: 'hello@diamora.com.au', hours: 'Mon–Fri 10am–6pm · Sat 10am–4pm (AEST)' };
+import { metalLine, RING_SIZES } from '../rules.js';
+import { paymentNames, telOf, useStoreInfo } from '../storeInfo.js';
+import { BUYBACK_FAQS, BUYBACK_POLICY } from '../buybackContent.js';
+import { NotFound } from '../components/Seo.jsx';
 
 function Hero({ eyebrow, title, text, image }) {
   return (
@@ -41,13 +42,13 @@ export function About() {
         <div className="container info-values">
           <div><span className="num">01</span><h3>Certified, not just claimed</h3><p>Centre diamonds are independently graded for cut, colour, clarity and carat, with the report number on every listing.</p></div>
           <div><span className="num">02</span><h3>Lab Grown or Natural — your call</h3><p>Both are real diamonds. We price them side by side so you can choose on what matters to you, not on sales pressure.</p></div>
-          <div><span className="num">03</span><h3>A promise for life</h3><p>Lifetime warranty, 30-day returns and a lifetime buyback &amp; exchange estimate — in addition to your rights under the Australian Consumer Law.</p></div>
+          <div><span className="num">03</span><h3>A promise for life</h3><p>Lifetime warranty and 30-day returns on eligible pieces. Founding Customers can also sell back, exchange or upgrade for 60% of the price they paid, excluding GST, for life. All in addition to your rights under the Australian Consumer Law.</p></div>
         </div>
       </section>
       <section className="container info-cta">
         <h2>We come to you, online</h2>
         <p className="muted">We’re an online jeweller. Book a free video consultation with a diamond specialist from anywhere in Australia.</p>
-        <div className="btn-row center"><Link to="/contact" className="btn">Contact us</Link><Link to="/shop/engagement" className="btn btn-outline">Shop engagement rings</Link></div>
+        <div className="btn-row center"><Link to="/book" className="btn">Book a consultation</Link><Link to="/contact" className="btn btn-outline">Contact us</Link></div>
       </section>
     </main>
   );
@@ -56,13 +57,14 @@ export function About() {
 /* ------------------------------ Contact ------------------------------ */
 export function Contact() {
   useTop();
+  const store = useStoreInfo();
   const [f, setF] = useState({ name: '', email: '', phone: '', topic: 'General question', order: '', message: '' });
   const [state, setState] = useState('idle');
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const send = async (e) => {
     e.preventDefault(); setState('sending');
-    const message = `[${f.topic}]${f.order ? ` Order ${f.order}.` : ''}${f.phone ? ` Phone ${f.phone}.` : ''}\n${f.message}`;
-    const r = await fetch('/api/enquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: f.name, email: f.email, message, type: 'contact' }) }).catch(() => null);
+    const message = `[${f.topic}]${f.order ? ` Order ${f.order}.` : ''}\n${f.message}`;
+    const r = await fetch('/api/enquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: f.name, email: f.email, phone: f.phone, message, type: 'contact' }) }).catch(() => null);
     setState(r?.ok ? 'sent' : 'error');
   };
   return (
@@ -70,9 +72,9 @@ export function Contact() {
       <Hero eyebrow="Contact" title="We’re here to help." text="Questions about a piece, an order or a diamond? Our team replies within one business day." />
       <section className="container contact-grid">
         <aside className="contact-ways">
-          <div><h4>Call</h4><a href={`tel:${CONTACT.tel}`}>{CONTACT.phone}</a><small>{CONTACT.hours}</small></div>
-          <div><h4>Email</h4><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a><small>Replies within one business day</small></div>
-          <div><h4>Video consultation</h4><span>Anywhere in Australia</span><Link to="/#consult" className="link">Book a time</Link></div>
+          {store.phone && <div><h4>Call</h4><a href={telOf(store.phone)}>{store.phone}</a><small>{store.hours}</small></div>}
+          <div><h4>Email</h4><a href={`mailto:${store.email}`}>{store.email}</a><small>Replies within one business day</small></div>
+          <div><h4>Video or phone consultation</h4><span>Anywhere in Australia</span><Link to="/book" className="link">Book a time</Link></div>
         </aside>
         {state === 'sent' ? (
           <div className="contact-done"><span className="tick">✓</span><h2>Thank you, {f.name.split(' ')[0]}</h2><p className="muted">We’ve received your message and will reply to {f.email} within one business day.</p><Link to="/" className="btn">Back to home</Link></div>
@@ -84,7 +86,7 @@ export function Contact() {
             <label>Topic<select value={f.topic} onChange={set('topic')}>{['General question', 'An existing order', 'Engagement ring advice', 'Custom design', 'Resizing or repair', 'Buyback or exchange', 'Returns'].map((t) => <option key={t}>{t}</option>)}</select></label>
             {['An existing order', 'Returns', 'Resizing or repair'].includes(f.topic) && <label className="full">Order number<input value={f.order} onChange={set('order')} placeholder="DIA-1234" /></label>}
             <label className="full">Message<textarea required rows="5" value={f.message} onChange={set('message')} /></label>
-            {state === 'error' && <p className="form-err full">Sorry, that didn’t send. Please try again or email {CONTACT.email}.</p>}
+            {state === 'error' && <p className="form-err full">Sorry, that didn’t send. Please try again or email {store.email}.</p>}
             <div className="full"><button className="btn" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Send message'}</button></div>
           </form>
         )}
@@ -94,7 +96,7 @@ export function Contact() {
 }
 
 /* ------------------------------ FAQ ------------------------------ */
-const FAQ = [
+const faqs = (pay) => [
   ['Diamonds', [
     ['What is the difference between lab grown and natural diamonds?', <>Both are real diamonds with the same chemistry, hardness and sparkle. Natural diamonds formed in the earth over billions of years; lab grown diamonds are grown in a controlled environment over weeks. Lab Grown diamonds cost significantly less for the same size and quality. <Link to="/education" className="link">Read our guide</Link>.</>],
     ['Are your diamonds certified?', 'Yes. Centre diamonds come with an independent grading report (for example IGI or GIA). The report details cut, colour, clarity and carat, and its number is laser-inscribed on the diamond’s girdle where applicable.'],
@@ -106,8 +108,8 @@ const FAQ = [
     ['How do I track my order?', <>Use <Link to="/track-order" className="link">Order tracking</Link> with your order number and email, or sign in to <Link to="/account" className="link">your account</Link>.</>],
   ]],
   ['Payments', [
-    ['What payment methods do you accept?', 'Visa, Mastercard, American Express, Apple Pay, Google Pay and Afterpay. PayPal may also be offered. All prices are in Australian dollars and include GST.'],
-    ['Can I pay in instalments?', 'Yes — Afterpay lets you pay in four interest-free instalments, subject to Afterpay’s approval and limits.'],
+    ['What payment methods do you accept?', `${pay.length ? `${pay.slice(0, -1).join(', ')}${pay.length > 1 ? ' and ' : ''}${pay.at(-1)}. ` : ''}All prices are in Australian dollars and include GST.`],
+    pay.includes('Afterpay') && ['Can I pay in instalments?', 'Yes — Afterpay lets you pay in four interest-free instalments, subject to Afterpay’s approval and limits.'],
   ]],
   ['Sizing', [
     ['How do I find my ring size?', <>Use our <Link to="/ring-size-guide" className="link">ring size guide</Link>, or request a free ring sizer. If you’re planning a surprise, choose your best estimate — we offer one complimentary resize within 60 days.</>],
@@ -116,11 +118,14 @@ const FAQ = [
   ['Returns, warranty & buyback', [
     ['What is your returns policy?', <>Eligible pieces can be returned within 30 days of delivery in original, unworn condition. Engraved and custom pieces are excluded. <Link to="/policies/returns" className="link">Full returns policy</Link>.</>],
     ['What does the lifetime warranty cover?', <>Manufacturing defects for the life of the piece, in addition to your rights under the Australian Consumer Law. <Link to="/policies/warranty" className="link">Warranty details</Link>.</>],
-    ['How does lifetime buyback work?', <>We provide an itemised estimate based on gold weight, purity and approved diamond terms. Estimates are always subject to inspection. <Link to="/policies/buyback" className="link">Buyback terms</Link>.</>],
+    ['How does the Lifetime Buyback work?', <>Founding Customers can sell back, exchange or upgrade eligible pieces for 60% of the price they paid, excluding GST. The amount is fixed for life. <Link to="/lifetime-buyback" className="link">How it works</Link>.</>],
   ]],
+  ['Lifetime Buyback and Exchange', BUYBACK_FAQS],
 ];
 export function Faq() {
   useTop();
+  const store = useStoreInfo();
+  const FAQ = faqs(paymentNames(store.methods));
   return (
     <main className="info">
       <Hero eyebrow="Help" title="Frequently asked questions" text="Can’t find what you’re looking for? Our team is happy to help." />
@@ -130,7 +135,7 @@ export function Faq() {
           {FAQ.map(([sec, qs]) => (
             <div key={sec} id={sec.replace(/\W+/g, '-')} className="faq-sec">
               <h2>{sec}</h2>
-              {qs.map(([q, a]) => <Q key={q} q={q}><p>{a}</p></Q>)}
+              {qs.filter(Boolean).map(([q, a]) => <Q key={q} q={q}><p>{a}</p></Q>)}
             </div>
           ))}
           <div className="faq-more"><h3>Still have a question?</h3><Link to="/contact" className="btn">Contact us</Link></div>
@@ -188,7 +193,7 @@ export function Education() {
 
 /* ------------------------------ Ring size guide ------------------------------ */
 // Australian (alpha) sizes with inside circumference and diameter.
-const SIZES = [['H', 47.8, 15.2], ['I', 49.0, 15.6], ['J', 50.3, 16.0], ['K', 51.5, 16.4], ['L', 52.8, 16.8], ['M', 54.0, 17.2], ['N', 55.3, 17.6], ['O', 56.6, 18.0], ['P', 57.8, 18.4], ['Q', 59.1, 18.8], ['R', 60.3, 19.2], ['S', 61.6, 19.6], ['T', 62.8, 20.0]];
+const SIZES = RING_SIZES.map(([letter, d, c, us]) => [letter, c, d, us]);
 export function SizeGuide() {
   useTop();
   const [mm, setMm] = useState('');
@@ -203,12 +208,12 @@ export function SizeGuide() {
       </section>
       <section className="container size-tool">
         <label>Finger circumference (mm)<input type="number" step="0.1" min="40" max="70" value={mm} onChange={(e) => setMm(e.target.value)} placeholder="e.g. 54" /></label>
-        {match && <p>Your size is about <b className="size-big">{match[0]}</b> <span className="muted">({match[1]} mm)</span></p>}
+        {match && <p>Your size is about <b className="size-big">{match[0]}</b> <span className="muted">({match[1].toFixed(1)} mm around)</span></p>}
       </section>
       <section className="container">
         <table className="edu-table size-table">
-          <thead><tr><th>AU size</th><th>Circumference (mm)</th><th>Diameter (mm)</th></tr></thead>
-          <tbody>{SIZES.map(([s, c, d]) => <tr key={s} className={match?.[0] === s ? 'hit' : ''}><td><b>{s}</b></td><td>{c}</td><td>{d}</td></tr>)}</tbody>
+          <thead><tr><th>AU size</th><th>Circumference (mm)</th><th>Diameter (mm)</th><th>US size</th></tr></thead>
+          <tbody>{SIZES.map(([s, c, d, us]) => <tr key={s} className={match?.[0] === s ? 'hit' : ''}><td><b>{s}</b></td><td>{c.toFixed(1)}</td><td>{d.toFixed(1)}</td><td>{us}</td></tr>)}</tbody>
         </table>
         <p className="muted small center">Tips: measure at the end of the day when fingers are largest. If you’re between sizes, choose the larger. Wide bands fit more snugly — consider half a size up. One complimentary resize within 60 days.</p>
       </section>
@@ -248,7 +253,7 @@ export function TrackOrder() {
               <ol className="track-steps">{STEPS.map(([k, l], i) => <li key={k} className={i <= at ? 'done' : ''}><span />{l}</li>)}</ol>
             )}
             {o.tracking && <p>Courier tracking number: <b>{o.tracking}</b></p>}
-            <ul className="track-items">{o.items.map((l, i) => <li key={i}>{l.name}<small>{l.stone ? `${l.stone === 'lab' ? 'Lab Grown' : 'Natural'} · ` : ''}{l.metal} gold · {l.purity}{l.size ? ` · Size ${l.size}` : ''}</small></li>)}</ul>
+            <ul className="track-items">{o.items.map((l, i) => <li key={i}>{l.name}<small>{l.stone ? `${l.stone === 'lab' ? 'Lab Grown' : 'Natural'} · ` : ''}{metalLine(l.metal, l.purity)}{l.size ? ` · Size ${l.size}` : ''}</small></li>)}</ul>
           </div>
         )}
         <p className="muted small center">Have an account? <Link to="/account" className="link">Sign in</Link> to see all your orders.</p>
@@ -258,7 +263,7 @@ export function TrackOrder() {
 }
 
 /* ------------------------------ Policies (drafts) ------------------------------ */
-const POLICIES = {
+const POLICIES = { // {seller} and {email} are filled in from Payments & settings
   returns: ['30-day returns', [
     ['Our promise', 'If you change your mind, you can return eligible pieces within 30 days of delivery for a refund or exchange.'],
     ['Eligibility', 'Pieces must be unworn, in original condition, with all packaging, certificates and grading reports. Engraved, resized, custom-made and made-to-order pieces are not eligible for change-of-mind returns.'],
@@ -271,19 +276,14 @@ const POLICIES = {
     ['Keeping your warranty', 'We recommend a complimentary check and clean every 12 months.'],
     ['Your consumer rights', 'Our goods come with guarantees that cannot be excluded under the Australian Consumer Law. This warranty is in addition to those rights.'],
   ]],
-  buyback: ['Lifetime buyback & exchange', [
-    ['How it works', 'Bring or send your DIAMORA piece with its proof of purchase. We provide an itemised estimate showing the gold value (by weight and purity) and the diamond value under our approved terms.'],
-    ['Estimates vs final offers', 'Online and phone estimates are indicative only. Every final offer is subject to physical inspection of the piece and its grading report.'],
-    ['Exchange', 'You may apply the buyback value toward a new DIAMORA piece. Rates may differ from cash buyback rates.'],
-    ['Rates', 'Gold rates follow published gold benchmarks and are reviewed regularly. Diamond payout percentages are set out in the written buyback terms provided at the time of purchase.'],
-  ]],
+  buyback: ['Lifetime Buyback and Exchange', BUYBACK_POLICY],
   shipping: ['Shipping & delivery', [
     ['Delivery', 'Free insured, signature-required express delivery on all orders within Australia.'],
     ['Dispatch times', 'Ready-to-ship pieces dispatch within 1–2 business days. Made-to-order pieces take 3–4 weeks to handcraft before dispatch.'],
     ['Tracking', 'You will receive a tracking number when your order ships. You can also track it on our Order tracking page.'],
   ]],
   terms: ['Terms & conditions', [
-    ['About these terms', 'These terms apply to purchases from DIAMORA PTY LTD (ABN to be confirmed) through this website.'],
+    ['About these terms', 'These terms apply to purchases from {seller} through this website.'],
     ['Pricing', 'All prices are in Australian dollars and include GST. We may correct pricing errors before an order is fulfilled.'],
     ['Product information', 'We take care to describe and photograph our products accurately. Natural variations in diamonds and handmade metalwork mean each piece is unique.'],
     ['Australian Consumer Law', 'Nothing in these terms excludes, restricts or modifies any right or remedy you have under the Australian Consumer Law.'],
@@ -292,7 +292,7 @@ const POLICIES = {
     ['What we collect', 'Your name, contact details, delivery address, order history and, if you create an account, your login details. Payment card details are handled by our payment provider and never stored by us.'],
     ['How we use it', 'To process orders, provide customer service, and — only if you opt in — send you news and offers. You can unsubscribe at any time.'],
     ['Your rights', 'You may request access to or correction of your personal information. We handle personal information in line with the Privacy Act 1988 (Cth) and the Australian Privacy Principles.'],
-    ['Contact', `Privacy questions can be sent to ${CONTACT.email}.`],
+    ['Contact', 'Privacy questions can be sent to {email}.'],
   ]],
 };
 export const POLICY_LINKS = Object.entries(POLICIES).map(([k, [t]]) => [k, t]);
@@ -300,17 +300,20 @@ export const POLICY_LINKS = Object.entries(POLICIES).map(([k, [t]]) => [k, t]);
 export function Policy() {
   useTop();
   const { slug } = useParams();
-  const p = POLICIES[slug];
-  if (!p) return <main className="container shop"><h1 className="page-title">Page not found</h1><Link to="/" className="btn">Back to home</Link></main>;
+  const store = useStoreInfo();
+  const p = Object.hasOwn(POLICIES, slug) && POLICIES[slug];
+  if (!p) return <NotFound />;
   const [title, sections] = p;
+  const fill = (t) => t.replace('{seller}', `${store.storeName || 'DIAMORA PTY LTD'}${store.abn ? ` (ABN ${store.abn})` : ''}`).replace('{email}', store.email);
   return (
     <main className="info">
       <Hero eyebrow="Policies" title={title} />
       <section className="container policy">
         <nav className="faq-nav">{POLICY_LINKS.map(([k, t]) => <Link key={k} to={`/policies/${k}`} className={k === slug ? 'on' : ''}>{t}</Link>)}</nav>
         <article>
-          <p className="draft-note">Draft for client review — final wording to be approved by DIAMORA and its legal adviser.</p>
-          {sections.map(([h, t]) => <div key={h}><h2>{h}</h2><p>{t}</p></div>)}
+          {store.storeName && !store.policiesApproved[slug] && <p className="draft-note">Draft: final wording to be approved by DIAMORA and its legal adviser.</p>}
+          {slug === 'buyback' && <p className="muted small">Policy version: {store.founding.policyVersion}. <Link to="/lifetime-buyback" className="link">See how it works and calculate your amount</Link></p>}
+          {sections.map(([h, t]) => <div key={h}><h2>{h}</h2><p>{fill(t)}</p></div>)}
           <p className="muted small">Questions? <Link to="/contact" className="link">Contact us</Link>.</p>
         </article>
       </section>

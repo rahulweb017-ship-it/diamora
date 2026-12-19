@@ -74,7 +74,7 @@ export default function Styles() {
           <p>Read our guide, or talk it through with a DIAMORA jeweller.</p>
           <div>
             <Link to="/guides/engagement-rings/engagement-ring-setting-styles" className="btn">Setting styles guide</Link>
-            <Link to="/#consult" className="btn btn-outline">Book a consultation</Link>
+            <Link to="/book" className="btn btn-outline">Book a consultation</Link>
           </div>
         </div>
       </section>

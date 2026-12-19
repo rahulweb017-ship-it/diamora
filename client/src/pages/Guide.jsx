@@ -39,13 +39,13 @@ const GUIDES = {
         body: ['All our rings are solid gold. 18K has the richest colour; 14K is a great balance of colour and durability for everyday wear; 9K is the most affordable. White gold is rhodium plated for a bright finish and can be re-plated over the years.'] },
       { id: 'ring-size', title: 'Find the right ring size', image: IMG.bands,
         body: ['Australia uses letter sizes (H to T are most common). If it’s a surprise, borrow a ring they wear on that finger, or ask a friend or family member. A slightly larger size is easier to adjust than a smaller one.'],
-        tips: ['Measure at the end of the day, when fingers are largest', 'Wide bands need a half size larger', 'One free resize within 30 days'],
+        tips: ['Measure at the end of the day, when fingers are largest', 'Wide bands need a half size larger', 'One free resize within 60 days'],
         cta: ['Use the ring size guide', '/ring-size-guide'] },
       { id: 'our-promise', title: 'Buy with peace of mind', image: IMG.box,
-        body: ['Every engagement ring comes with a lifetime warranty, 30-day returns and our lifetime buyback, subject to terms. Insured express delivery is free across Australia, discreetly packaged.'],
+        body: ['Every engagement ring comes with a lifetime manufacturing warranty. Eligible pieces can be returned within 30 days, and Founding Customers receive the Lifetime Buyback: 60% of the price paid, excluding GST. Insured express delivery is free across Australia, discreetly packaged.'],
         cta: ['See our policies', '/policies/warranty'] },
     ],
-    end: { title: 'Ready to find the one?', text: 'Browse the collection or book a free video consultation with our diamond specialists.', links: [['Shop engagement rings', ENG], ['Book a consultation', '/#consult']] },
+    end: { title: 'Ready to find the one?', text: 'Browse the collection or book a free video consultation with our diamond specialists.', links: [['Shop engagement rings', ENG], ['Book a consultation', '/book']] },
   },
   'wedding-rings': {
     eyebrow: 'Wedding Ring Guidance',
@@ -192,7 +192,7 @@ export function GuideHub({ hub }) {
       </div>
       <section className="guide-end">
         <div className="container"><h2>Still have questions?</h2><p>Our jewellers are happy to help by video call, phone or email.</p>
-          <div><Link to="/#consult" className="btn">Book a consultation</Link><Link to={H.shop[1]} className="btn btn-outline">{H.shop[0]}</Link></div></div>
+          <div><Link to="/book" className="btn">Book a consultation</Link><Link to={H.shop[1]} className="btn btn-outline">{H.shop[0]}</Link></div></div>
       </section>
     </main>
   );
@@ -228,7 +228,7 @@ export function GuideArticle({ hub }) {
             {s.cta && <Link to={to(s.cta[1])} className="link">{s.cta[0]} →</Link>}
           </section>
         ))}
-        <aside className="art-help"><b>Need personal advice?</b><span>Talk to a DIAMORA jeweller — no pressure, no obligation.</span><Link to="/#consult" className="btn">Book a consultation</Link></aside>
+        <aside className="art-help"><b>Need personal advice?</b><span>Talk to a DIAMORA jeweller — no pressure, no obligation.</span><Link to="/book" className="btn">Book a consultation</Link></aside>
       </article>
       <section className="container art-more">
         <h2>Keep reading</h2>

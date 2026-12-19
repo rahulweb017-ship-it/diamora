@@ -337,3 +337,20 @@ code { font-size: 12px; background: #f3f1ec; padding: 2px 6px; border-radius: 4p
   .two { grid-template-columns: 1fr; }
   .steps-ad span { font-size: 10.5px; }
 }
+
+/* fix list: product form, codes, customers, bookings */
+.ad-link.danger { color: #b3261e; text-decoration-color: #efc9c5; }
+.ad-note { background: #fffaf0; border: 1px solid #f0e2c4; border-radius: 8px; padding: 10px 14px; font-size: 13.5px; margin: 0 0 14px; }
+.ad-h2 { font-size: 20px; margin: 26px 0 12px; }
+.req { color: #b3261e; font-style: normal; }
+.tick-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.seg.wide.media-tabs { display: flex; flex-wrap: wrap; overflow: visible; border: 0; gap: 6px; }
+.seg.media-tabs button { border: 1px solid var(--ln); border-radius: 6px; } .seg.media-tabs i { font-style: normal; font-size: 11px; opacity: .7; margin-left: 6px; }
+.price-rows { display: grid; gap: 10px; }
+.price-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; align-items: start; }
+.enq-when { background: #fbefd8; border-radius: 6px; padding: 8px 12px; }
+.pad-h { padding: 18px 20px 0; }
+.row-gap { flex-wrap: wrap; }
+.panel-foot .ad-err { margin: 0 auto 0 0; align-self: center; }
+.tbl td.actions { white-space: nowrap; }
+h2.ad-h2 { margin: 26px 0 14px; } .ad-h2 ~ .card-ad { margin-bottom: 14px; }

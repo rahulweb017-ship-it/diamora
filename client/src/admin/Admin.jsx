@@ -4,7 +4,10 @@ import { api, token } from './api.jsx';
 import Dashboard from './Dashboard.jsx';
 import Products from './Products.jsx';
 import Orders from './Orders.jsx';
-import { Customers, Enquiries, Discounts, Buyback, Settings } from './More.jsx';
+import { Customers, Enquiries, Settings } from './More.jsx';
+import Customer from './Customer.jsx';
+import Discounts from './Discounts.jsx';
+import Buyback from './Buyback.jsx';
 import Team from './Team.jsx';
 import Content from './Content.jsx';
 import Promotions from './Promotions.jsx';
@@ -32,10 +35,10 @@ const SECTIONS = [
   ['orders', 'Orders', 'orders', <Orders />],
   ['products', 'Products & stock', 'products', <Products />],
   ['customers', 'Customers', 'customers', <Customers />],
-  ['enquiries', 'Enquiries', 'enquiries', <Enquiries />],
+  ['enquiries', 'Enquiries & bookings', 'enquiries', <Enquiries />],
   ['promotions', 'Promotions', 'discounts', <Promotions />, 'promotions'],
   ['discounts', 'Discount codes', 'discounts', <Discounts />],
-  ['buyback', 'Buyback calculator', 'buyback', <Buyback />],
+  ['buyback', 'Lifetime Buyback', 'buyback', <Buyback />],
   ['content', 'Homepage slider', 'content', <Content />],
   ['settings', 'Payments & settings', 'settings', <Settings />],
   ['team', 'Team & permissions', 'team', <Team />],
@@ -99,7 +102,7 @@ export default function Admin() {
             ))}
           </nav>
           <div className="ad-side-foot">
-            {can('team') && <button className="ad-link" onClick={async () => { if (confirm('Reset all demo data (products, orders, slides, team) to the original sample?')) { await api('/reset-demo', { method: 'POST' }); location.reload(); } }}>Reset demo data</button>}
+            {can('team') && /^(localhost|127\.)/.test(location.hostname) && <button className="ad-link" onClick={async () => { if (confirm('Reset all demo data (products, orders, slides, team) to the original sample?')) { await api('/reset-demo', { method: 'POST' }); location.reload(); } }}>Reset demo data</button>}
             <Link className="ad-link" to="/" target="_blank">View store ↗</Link>
           </div>
         </aside>
@@ -120,6 +123,7 @@ export default function Admin() {
               {SECTIONS.map(([path, , p, el]) => (
                 <Route key={path || 'home'} {...(path ? { path } : { index: true })} element={can(p) ? el : path === '' && allowed[0] ? <Navigate to={`/admin/${allowed[0][0]}`} replace /> : <NoAccess />} />
               ))}
+              <Route path="customers/:email" element={can('customers') ? <Customer /> : <NoAccess />} />
             </Routes>
           </div>
         </div>

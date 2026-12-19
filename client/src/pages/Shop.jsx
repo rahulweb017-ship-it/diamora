@@ -2,16 +2,16 @@ import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import ProductCard from '../components/ProductCard.jsx';
 import { ShapeIcon, StyleIcon } from '../components/Icons.jsx';
+import { CATEGORIES, METALS, SHAPES, STYLES } from '../rules.js';
+import { NotFound } from '../components/Seo.jsx';
 import { IMG, img } from '../images.js';
 
-const SHAPES = ['round', 'oval', 'emerald', 'pear', 'princess', 'cushion', 'marquise', 'radiant'];
-export const WED_STYLES = [['classic', 'Classic'], ['pave', 'Pavé'], ['eternity', 'Eternity'], ['curved', 'Curved'], ['mens-classic', 'Men’s classic'], ['mens-textured', 'Men’s textured'], ['mens-diamond', 'Men’s diamond']];
-export const STYLES = [['solitaire', 'Solitaire'], ['halo', 'Halo'], ['side-accent', 'Side Accent'], ['unique', 'Unique'], ['toi-et-moi', 'Toi et Moi'], ['trilogy', 'Trilogy'], ['bridal-set', 'Bridal Set'], ['hidden-halo', 'Hidden Halo'], ['cluster', 'Cluster'], ['mens', 'Men’s'], ['gemstone', 'Gemstone']];
 const FILTERS = {
-  style: ['Style', STYLES],
+  style: ['Style', []], // filled from the category, the same list as in the admin panel
   origin: ['Stone type', [['lab', 'Lab Grown'], ['natural', 'Natural']]],
   shape: ['Shape', SHAPES.map((s) => [s, s[0].toUpperCase() + s.slice(1)])],
-  metal: ['Metal', [['yellow', 'Yellow gold'], ['white', 'White gold'], ['rose', 'Rose gold'], ['mixed', 'Mixed metal']]],
+  metal: ['Metal', Object.entries(METALS).map(([k, l]) => [k, l.replace(/ \(.*/, '')])],
+  certified: ['Certificate', [['1', 'IGI / GIA certified']]],
   stock: ['Availability', [['ready', 'Ready to ship'], ['made', 'Made to order']]],
   price: ['Price', [['0-1500', 'Under $1,500'], ['0-2500', 'Under $2,500'], ['2500-3500', '$2,500 – $3,500'], ['3500-5000', '$3,500 – $5,000'], ['5000-', '$5,000 +']]],
 };
@@ -68,14 +68,16 @@ export default function Shop() {
   const [params, setParams] = useSearchParams();
   const [data, setData] = useState({ count: 0, items: [] });
   const [drawer, setDrawer] = useState(false);
-  const [title, sub, banner] = META[category] || META.engagement;
+  const known = META[category] || CATEGORIES[category];
+  const [title, sub, banner] = META[category] || [CATEGORIES[category], 'Fine jewellery in solid gold, with free insured delivery across Australia.', IMG.necklaceModel];
+  const styles = STYLES[category === 'diamonds' ? 'engagement' : category] || [];
 
   useEffect(() => {
     const q = new URLSearchParams(params);
     if (category === 'sale') q.set('sale', '1');
     else if (category === 'new') q.set('new', '1');
     else if (category === 'diamonds') q.set('category', 'engagement');
-    else if (META[category]) q.set('category', category);
+    else q.set('category', category);
     fetch(`/api/products?${q}`).then((r) => r.json()).then(setData).catch(() => {});
   }, [params, category]);
 
@@ -85,8 +87,9 @@ export default function Shop() {
     setParams(next);
   };
   const active = [...params.entries()].filter(([k]) => k in FILTERS);
-  const labelOf = (k, v) => FILTERS[k][1].find(([x]) => x === v)?.[1] || v;
+  const labelOf = (k, v) => (k === 'style' ? styles : FILTERS[k][1]).find(([x]) => x === v)?.[1] || v;
 
+  if (!known) return <NotFound />;
   return (
     <main>
       <section className="plp-banner">
@@ -134,7 +137,7 @@ export default function Shop() {
           <div className={`drawer-backdrop ${drawer ? 'open' : ''} only-sm`} onClick={() => setDrawer(false)} />
           <aside className={`filters ${drawer ? 'open' : ''}`}>
             <div className="drawer-head"><strong>Filters</strong><button className="icon-btn" onClick={() => setDrawer(false)} aria-label="Close filters">✕</button></div>
-            {Object.entries(FILTERS).filter(([key]) => key !== 'style' || ['engagement', 'wedding', 'diamonds'].includes(category)).map(([key, [legend, base]]) => [key, [legend, key === 'style' && category === 'wedding' ? WED_STYLES : base]]).map(([key, [legend, opts]]) => (
+            {Object.entries(FILTERS).filter(([key]) => key !== 'style' || styles.length).map(([key, [legend, base]]) => [key, [legend, key === 'style' ? styles : base]]).map(([key, [legend, opts]]) => (
               <fieldset key={key} className={key === 'style' ? 'style-filter' : ''}>
                 <legend>{legend}</legend>
                 {opts.map(([v, label]) => (
@@ -147,7 +150,7 @@ export default function Shop() {
             <button className="btn wide drawer-done" onClick={() => setDrawer(false)}>Show {data.count} results</button>
           </aside>
           <div className="product-grid three">
-            {data.items.map((p) => <ProductCard key={p.id} p={p} />)}
+            {data.items.map((p) => <ProductCard key={p.id} p={p} metal={p.metals.includes(params.get('metal')) ? params.get('metal') : ''} />)}
             {data.items.length === 0 && <p className="muted">No designs match these filters. <button className="link" onClick={() => setParams({})}>Clear filters</button></p>}
           </div>
         </div>

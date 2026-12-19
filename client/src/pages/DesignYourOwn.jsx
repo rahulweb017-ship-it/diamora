@@ -184,7 +184,7 @@ export default function DesignYourOwn() {
       </div>
 
       <section className="dyo-how container">
-        {[['01', 'Design', 'Build your ring here, or start from a sketch or photo.'], ['02', 'Confirm', 'A jeweller reviews your design by video or email and confirms your final price.'], ['03', 'Crafted', 'Your ring is handcrafted, certified and insured.'], ['04', 'Delivered', 'Free insured delivery Australia-wide, with 30-day returns (subject to terms).']].map(([n, t, p]) => (
+        {[['01', 'Design', 'Build your ring here, or start from a sketch or photo.'], ['02', 'Confirm', 'A jeweller reviews your design by video or email and confirms your final price.'], ['03', 'Crafted', 'Your ring is handcrafted, certified and insured.'], ['04', 'Delivered', 'Free insured delivery Australia-wide. Custom pieces can’t be returned for a change of mind, so we confirm every detail with you first.']].map(([n, t, p]) => (
           <div key={n}><span className="num">{n}</span><h3>{t}</h3><p>{p}</p></div>
         ))}
       </section>
@@ -198,8 +198,8 @@ function Review({ spec, est }) {
     e.preventDefault();
     setState('sending');
     const f = Object.fromEntries(new FormData(e.target));
-    const message = `Design Your Own request: ${spec}. Estimate ${aud(est.total)}.${f.phone ? ` Phone: ${f.phone}.` : ''}${f.notes ? ` Notes: ${f.notes}` : ''}`;
-    const r = await fetch('/api/enquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: f.name, email: f.email, message, type: 'custom-design' }) }).catch(() => null);
+    const message = `Design Your Own request: ${spec}. Estimate ${aud(est.total)}.${f.notes ? ` Notes: ${f.notes}` : ''}`;
+    const r = await fetch('/api/enquiries', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: f.name, email: f.email, phone: f.phone, message, type: 'custom-design' }) }).catch(() => null);
     setState(r && r.ok ? 'done' : 'error');
   };
   if (state === 'done') {
@@ -230,7 +230,7 @@ function Review({ spec, est }) {
         <textarea name="notes" rows="3" placeholder="Anything else? Engraving, ring size, a date you need it by…" aria-label="Notes" />
         <button className="btn wide" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Request my design — free, no obligation'}</button>
         {state === 'error' && <small className="err">Something went wrong. Please try again.</small>}
-        <small className="muted">Prefer to talk it through? <Link to="/contact" className="link">Book a video consultation</Link>.</small>
+        <small className="muted">Prefer to talk it through? <Link to="/book?topic=Custom design" className="link">Book a consultation</Link>.</small>
       </form>
     </>
   );

@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '../store.jsx';
 import { img } from '../images.js';
-import { aud } from '../components/ProductCard.jsx';
+import { aud, aud2 } from '../components/ProductCard.jsx';
+import { gstOf, metalLine } from '../rules.js';
 
 const STATES = ['NSW', 'VIC', 'QLD', 'WA', 'SA', 'TAS', 'ACT', 'NT'];
-const METAL = { yellow: 'Yellow gold', white: 'White gold', rose: 'Rose gold', mixed: 'Mixed metal (two-tone)' };
 const ICON = { stripe: '💳', apple_pay: '', google_pay: 'G', afterpay: 'A', paypal: 'P', zip: 'Z' };
 
 export default function Checkout() {
@@ -19,7 +19,9 @@ export default function Checkout() {
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [quote, setQuote] = useState(null);
-  const lines = () => bag.map(({ slug, qty, metal, purity, size, stone }) => ({ slug, qty, metal, purity, size, stone }));
+  const [bagErr, setBagErr] = useState(''); // sold out or no longer available
+  const [codeErr, setCodeErr] = useState('');
+  const lines = () => bag.map(({ slug, name, qty, metal, purity, size, stone }) => ({ slug, name, qty, metal, purity, size, stone }));
 
   // Prefill from the signed-in account
   useEffect(() => {
@@ -30,7 +32,7 @@ export default function Checkout() {
   useEffect(() => {
     if (!bag.length) return;
     fetch('/api/checkout/quote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: lines(), code: disc?.code || '' }) })
-      .then((r) => r.json()).then((q) => !q.error && setQuote(q)).catch(() => {});
+      .then((r) => r.json()).then((q) => { if (q.error) { setQuote(null); setBagErr(q.error); } else { setQuote(q); setBagErr(q.problems.join(' ')); if (q.codeError) { setDisc(null); setCodeErr(q.codeError); } } }).catch(() => {});
   }, [bag, disc]);
 
   useEffect(() => { fetch('/api/checkout/config').then((r) => r.json()).then((c) => { setCfg(c); if (c.methods[0]) setMethod(c.methods[0].id); }); }, []);
@@ -38,14 +40,15 @@ export default function Checkout() {
   const subtotal = quote ? quote.subtotal : bagSubtotal;
   const discount = quote ? quote.discount : 0;
   const total = subtotal - discount;
-  const priceOf = (x) => quote?.lines.find((l) => l.slug === x.slug && l.stone === (x.stone || l.stone) && l.purity === x.purity)?.price ?? x.price;
-  const gst = Math.round(total / 11);
+  const priceOf = (x) => quote?.lines.find((l) => l.slug === x.slug && l.stone === (x.stone || l.stone) && l.purity === x.purity && l.metal === x.metal)?.price ?? x.price;
+  const gst = gstOf(total);
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value });
 
   const applyCode = async () => {
-    setErr('');
-    const r = await fetch('/api/discounts/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
-    if (r.ok) setDisc(await r.json()); else { setDisc(null); setErr('That discount code is not valid.'); }
+    setCodeErr('');
+    const r = await fetch('/api/discounts/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code, items: lines() }) });
+    const d = await r.json();
+    if (r.ok) setDisc(d); else { setDisc(null); setCodeErr(d.error); }
   };
 
   const pay = async (e) => {
@@ -83,7 +86,7 @@ export default function Checkout() {
       <nav className="crumbs"><Link to="/">Home</Link> / Checkout</nav>
       <h1 className="page-title">Secure Checkout</h1>
       {cfg.mode !== 'live' && (
-        <div className="test-banner">{cfg.mode === 'demo' ? 'Demo payment mode — no real payment is taken. Add a Stripe key to enable live card payments.' : 'Stripe test mode — use test card 4242 4242 4242 4242.'}</div>
+        <div className="test-banner">{cfg.mode === 'demo' ? 'Online payments are not open yet. Orders placed now are for testing: no payment is taken and nothing is shipped.' : 'Payments are in test mode: no real payment is taken.'}</div>
       )}
       <form className="co" onSubmit={pay}>
         <div className="co-main">
@@ -115,14 +118,21 @@ export default function Checkout() {
                 <label key={m.id} className={`pay-opt ${method === m.id ? 'on' : ''}`}>
                   <input type="radio" name="method" value={m.id} checked={method === m.id} onChange={() => setMethod(m.id)} />
                   <span className={`pay-ico ${m.id}`}>{ICON[m.id]}</span>
-                  <span>{m.label}{m.id === 'afterpay' && <small> — 4 × {aud(total / 4)}</small>}</span>
+                  <span>{m.label}{m.id === 'afterpay' && <small> — 4 × {aud2(total / 4)}</small>}</span>
                 </label>
               ))}
             </div>
-            <p className="muted small">🔒 Payments are processed securely by Stripe (PCI DSS Level 1). We never store your card details.</p>
+            {cfg.stripe && <p className="muted small">🔒 Payments are processed securely by Stripe (PCI DSS Level 1). We never store your card details.</p>}
           </section>
-          {err && <p className="err-box">{err}</p>}
-          <button className="btn wide big" disabled={busy}>{busy ? 'Processing…' : `Pay ${aud(total)}`}</button>
+          {quote?.founding && (
+            <section className="co-step co-found">
+              <h3><span>4</span> Founding Customer membership</h3>
+              <p><b>You will be enrolled as a Founding Customer, free and for life.</b> Your Lifetime Buyback amount for this order is <b>{aud2(quote.founding.buyback)}</b>: {quote.founding.percent}% of the price you pay, excluding GST.</p>
+              <p className="muted small">It is saved on your order and invoice. Conditions apply: see the <Link to="/policies/buyback" className="link">Lifetime Buyback policy</Link>.{!customer && ' Create an account with the same email to see your privileges online.'}</p>
+            </section>
+          )}
+          {(err || bagErr) && <p className="err-box" role="alert">{bagErr || err}</p>}
+          <button className="btn wide big" disabled={busy || !!bagErr}>{busy ? 'Processing…' : `Pay ${aud(total)}`}</button>
         </div>
 
         <aside className="co-sum">
@@ -131,7 +141,7 @@ export default function Checkout() {
             {bag.map((x) => (
               <li key={x.key}>
                 <span className="thumb-q"><img src={img(x.image, 120, 120)} alt="" /><i>{x.qty}</i></span>
-                <span><strong>{x.name}</strong><small>{x.stone ? `${x.stone === 'lab' ? 'Lab Grown' : 'Natural'} · ` : ''}{METAL[x.metal]} · {x.purity}{x.size ? ` · Size ${x.size}` : ''}</small></span>
+                <span><strong>{x.name}</strong><small>{x.stone ? `${x.stone === 'lab' ? 'Lab Grown' : 'Natural'} · ` : ''}{metalLine(x.metal, x.purity)}{x.size ? ` · Size ${x.size}` : ''}</small></span>
                 <b>{aud(priceOf(x) * x.qty)}{x.was > priceOf(x) && <s className="was">{aud(x.was * x.qty)}</s>}</b>
               </li>
             ))}
@@ -140,11 +150,13 @@ export default function Checkout() {
             <input placeholder="Discount code" value={code} onChange={(e) => setCode(e.target.value)} aria-label="Discount code" />
             <button type="button" className="btn btn-outline" onClick={applyCode}>Apply</button>
           </div>
+          {codeErr && <p className="form-err">{codeErr}</p>}
           <div className="sum-row"><span>Subtotal</span><span>{aud(subtotal)}</span></div>
-          {discount > 0 && <div className="sum-row ok-text"><span>Discount ({disc.code})</span><span>−{aud(discount)}</span></div>}
+          {discount > 0 && disc && <div className="sum-row ok-text"><span>Discount ({disc.code})</span><span>−{aud(discount)}</span></div>}
           <div className="sum-row"><span>Insured delivery</span><span>Free</span></div>
           <div className="sum-row total"><span>Total</span><span><small>AUD</small> {aud(total)}</span></div>
-          <p className="muted small">Includes {aud(gst)} GST</p>
+          <p className="muted small">Includes {aud2(gst)} GST</p>
+          {quote?.founding && <div className="sum-row"><span>Lifetime Buyback amount</span><b>{aud2(quote.founding.buyback)}</b></div>}
         </aside>
       </form>
     </main>

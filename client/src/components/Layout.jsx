@@ -6,6 +6,7 @@ import { img } from '../images.js';
 import { aud } from './ProductCard.jsx';
 import { ShapeIcon, StyleIcon } from './Icons.jsx';
 import { IMG } from '../images.js';
+import { paymentNames, telOf, useStoreInfo } from '../storeInfo.js';
 
 const ENG = '/shop/engagement';
 export const ENG_STYLES = [['solitaire', 'Solitaire', 'Timeless single stone'], ['halo', 'Halo', 'A frame of light'], ['hidden-halo', 'Hidden halo', 'A secret sparkle'], ['side-accent', 'Side Accent', 'Diamonds down the band'], ['trilogy', 'Trilogy', 'Past, present, future'], ['cluster', 'Cluster', 'Petals of brilliance'], ['unique', 'Unique', 'One-of-a-kind designs'], ['toi-et-moi', 'Toi et Moi', 'Two stones, one story'], ['bridal-set', 'Bridal Set', 'Ring and band, matched'], ['mens', 'Men’s', 'Bold, modern bands'], ['gemstone', 'Gemstone', 'A splash of colour']];
@@ -40,7 +41,7 @@ const MENU = [
   {
     label: 'Diamonds', to: DIA, rich: 'diamonds',
     cols: [
-      { title: 'Shop Diamonds', links: [['Lab Grown Diamonds', `${ENG}?origin=lab`], ['Natural Diamonds', `${ENG}?origin=natural`], ['Certified (IGI / GIA)', ENG]] },
+      { title: 'Shop Diamonds', links: [['Lab Grown Diamonds', `${ENG}?origin=lab`], ['Natural Diamonds', `${ENG}?origin=natural`], ['Certified (IGI / GIA)', `${ENG}?certified=1`]] },
       { title: 'Shop by Shape', shapes: true },
       { title: 'Diamond Education', links: [['The 4Cs explained', '/education'], ['Lab Grown vs Natural', '/education#lab-vs-natural'], ['Diamond FAQs', '/faq']] },
     ],
@@ -50,21 +51,22 @@ const MENU = [
     label: 'Fine Jewellery', to: '/shop/earrings', rich: 'jewellery',
     cols: [
       { title: 'Categories', links: [['Earrings', '/shop/earrings'], ['Necklaces & pendants', '/shop/necklaces'], ['Bracelets', '/shop/bracelets'], ['Wedding & anniversary', '/shop/wedding']] },
-      { title: 'Popular', links: [['Diamond studs', '/shop/earrings'], ['Tennis bracelets', '/shop/bracelets'], ['Solitaire pendants', '/shop/necklaces']] },
+      { title: 'Popular', links: [['Diamond studs', '/shop/earrings?style=studs'], ['Tennis bracelets', '/shop/bracelets?style=tennis'], ['Solitaire pendants', '/shop/necklaces?style=pendant']] },
     ],
     feature: { img: IMG.necklaceModel, title: 'Everyday brilliance', text: 'Fine jewellery to wear every day.', to: '/shop/necklaces' },
   },
   { label: 'Ready to Ship', to: `${ENG}?stock=ready` },
   { label: 'Design Your Own', to: '/design-your-own' },
   { label: 'Our Craft', to: '/our-craft' },
+  { label: 'Lifetime Buyback', to: '/lifetime-buyback' },
   { label: 'Sale', to: '/shop/sale', accent: true },
 ];
 
-const ANNOUNCE = [
-  'Free insured express delivery Australia-wide',
-  'Order by 20 December for delivery before Christmas',
-  '30-day returns · Lifetime warranty · Lifetime buyback (subject to terms)',
-  'Interest-free payments with Afterpay',
+// The first two run only while the Founding Customer program is open.
+const announce = (f) => [
+  ...(f.open ? ['Lifetime Buyback and Exchange for eligible Founding Customers', `${f.percent}% buyback of your original price excluding GST`] : []),
+  'Free insured delivery Australia-wide',
+  '30-day returns and lifetime manufacturing warranty',
 ];
 
 const SHAPE_LIST = ['round', 'oval', 'emerald', 'pear', 'princess', 'cushion', 'marquise', 'radiant'];
@@ -143,7 +145,7 @@ function EngagementPanel({ onNav, best }) {
           <Link to={ENG} onClick={onNav} className="eng-all">Shop all engagement rings →</Link>
           <span>
             <Link to="/guides/engagement-rings" onClick={onNav}>◇ Engagement ring guidance</Link>
-            <Link to="/#consult" onClick={onNav}>◇ Book a consultation</Link>
+            <Link to="/book" onClick={onNav}>◇ Book a consultation</Link>
             <Link to="/ring-size-guide" onClick={onNav}>◯ Ring size guide</Link>
             <Link to="/policies/returns" onClick={onNav}>↺ 30-day returns</Link>
           </span>
@@ -206,7 +208,7 @@ function WeddingPanel({ onNav }) {
       </div>
       <Cards onNav={onNav} cards={[[IMG.bands, 'Step by step', 'Wedding Ring Guidance', '/guides/wedding-rings'], [IMG.bandsRoses, 'Made to match', 'His & Hers Bands', WED], [IMG.couple, 'Personalise', 'Engraving Ideas', '/guides/wedding-rings/engraving-ideas']]} />
     </div></div>
-    <Bar onNav={onNav} all={['Shop all wedding rings', WED]} links={[['◇ Wedding ring guidance', '/guides/wedding-rings'], ['◇ Book a consultation', '/#consult'], ['◯ Ring size guide', '/ring-size-guide'], ['↺ 30-day returns', '/policies/returns']]} /></div>
+    <Bar onNav={onNav} all={['Shop all wedding rings', WED]} links={[['◇ Wedding ring guidance', '/guides/wedding-rings'], ['◇ Book a consultation', '/book'], ['◯ Ring size guide', '/ring-size-guide'], ['↺ 30-day returns', '/policies/returns']]} /></div>
   );
 }
 
@@ -219,7 +221,7 @@ function DiamondsPanel({ onNav }) {
           <Link to={`${DIA}?origin=natural`} onClick={onNav}><i className="gem natural" /><span><b>Natural Diamonds</b><small>Formed over a billion years</small></span><em>→</em></Link>
         </div>
         <Link to="/guides/engagement-rings/lab-grown-vs-natural-diamonds" onClick={onNav} className="eng-mini">Compare the two →</Link>
-        <div className="eng-cert"><span>IGI</span><span>GIA</span><small>Every centre stone certified</small></div>
+        <Link to={`${DIA}?certified=1`} onClick={onNav} className="eng-cert"><span>IGI</span><span>GIA</span><small>Shop certified diamonds</small></Link>
       </div>
       <div className="eng-col"><h5>Shape</h5>
         <div className="eng-shape-tiles">
@@ -237,7 +239,7 @@ function DiamondsPanel({ onNav }) {
       </div>
       <Cards onNav={onNav} cards={[[IMG.looseShapes, 'Graded & certified', 'Diamond Education', '/education'], [IMG.loose, 'Explained', 'Lab vs Natural', '/guides/engagement-rings/lab-grown-vs-natural-diamonds'], [IMG.hand, 'Dispatched in 1–2 days', 'Ready to Ship', `${DIA}?stock=ready`]]} />
     </div></div>
-    <Bar onNav={onNav} all={['Shop all diamonds', DIA]} links={[['◇ Diamond education', '/education'], ['↺ Lifetime buyback', '/policies/buyback'], ['◇ Book a consultation', '/#consult'], ['↺ 30-day returns', '/policies/returns']]} /></div>
+    <Bar onNav={onNav} all={['Shop all diamonds', DIA]} links={[['◇ Diamond education', '/education'], ['↺ Lifetime Buyback', '/lifetime-buyback'], ['◇ Book a consultation', '/book'], ['↺ 30-day returns', '/policies/returns']]} /></div>
   );
 }
 
@@ -285,7 +287,7 @@ function JewelleryPanel({ onNav }) {
           </Link>
         </div>
       </div>
-      <Bar onNav={onNav} all={['Shop all fine jewellery', '/shop/earrings']} links={[['↺ 30-day returns', '/policies/returns'], ['◇ Free insured delivery', '/policies/shipping'], ['◇ Book a consultation', '/#consult']]} />
+      <Bar onNav={onNav} all={['Shop all fine jewellery', '/shop/earrings']} links={[['↺ 30-day returns', '/policies/returns'], ['◇ Free insured delivery', '/policies/shipping'], ['◇ Book a consultation', '/book']]} />
     </div>
   );
 }
@@ -347,7 +349,8 @@ export function Header() {
   const timer = useRef(null);
   const { bagCount, wish, setBagOpen, customer } = useStore();
   const [banners, setBanners] = useState([]);
-  const ANN = [...banners, ...ANNOUNCE];
+  const store = useStoreInfo();
+  const ANN = [...banners, ...announce(store.founding)];
   const loc = useLocation();
 
   useEffect(() => { fetch('/api/promotions/banner').then((r) => r.json()).then(setBanners).catch(() => {}); }, []);
@@ -357,7 +360,7 @@ export function Header() {
   // hover intent: small delay so the panel doesn't flicker when the mouse passes over
   const enter = (label) => { clearTimeout(timer.current); timer.current = setTimeout(() => setHover(label), hover ? 0 : 120); };
   const leave = () => { clearTimeout(timer.current); timer.current = setTimeout(() => setHover(null), 180); };
-  const section = (m) => m.to.split('?')[0] === loc.pathname && m.to !== '/#consult' && !m.to.includes('?');
+  const section = (m) => m.to.split('?')[0] === loc.pathname && m.to !== '/book' && !m.to.includes('?');
 
   useEffect(() => { setOpen(false); setHover(null); }, [loc.pathname, loc.search]);
   useEffect(() => {
@@ -393,7 +396,7 @@ export function Header() {
             <ul>
               {MENU.map((m) => (
                 <li key={m.label} onMouseEnter={() => enter(m.cols ? m.label : null)}>
-                  <Link to={m.to} className={`${m.accent ? 'accent' : ''} ${hover === m.label || section(m) ? 'on' : ''}`} onFocus={() => setHover(m.cols ? m.label : null)} aria-expanded={m.cols ? hover === m.label : undefined} aria-haspopup={m.cols ? 'true' : undefined}>{m.label}{m.cols && <i className="chev" aria-hidden="true" />}</Link>
+                  <Link to={m.to} className={`${m.accent ? 'accent' : ''} ${hover === m.label || section(m) ? 'on' : ''}`} onFocus={() => setHover(m.cols ? m.label : null)} aria-expanded={m.cols ? hover === m.label : undefined} aria-haspopup={m.cols ? 'true' : undefined}>{m.label.replace(/ Rings$/, '')}{m.cols && <i className="chev" aria-hidden="true" />}</Link>
                 </li>
               ))}
             </ul>
@@ -457,13 +460,14 @@ export function Header() {
             </li>
           ))}
         </ul>
-        <div className="m-foot"><Link to="/wishlist">♡ Wishlist ({wish.length})</Link><a href="#consult">Book a consultation</a><Link to="/account">{customer ? 'My account' : 'Sign in / Join'}</Link><Link to="/track-order">Order tracking</Link><a href="tel:1300000000">Call 1300 000 000</a></div>
+        <div className="m-foot"><Link to="/wishlist">♡ Wishlist ({wish.length})</Link><Link to="/book">Book a consultation</Link><Link to="/account">{customer ? 'My account' : 'Sign in / Join'}</Link><Link to="/track-order">Order tracking</Link>{store.phone && <a href={telOf(store.phone)}>Call {store.phone}</a>}</div>
       </aside>
     </>
   );
 }
 
 export function Footer() {
+  const store = useStoreInfo();
   return (
     <footer className="footer">
       <div className="container news">
@@ -480,14 +484,15 @@ export function Footer() {
         <div>
           <img className="footer-brand" src="/brand/logo-full-white.png" alt="DIAMORA — Timeless Luxury. Exceptional Trust." />
           <p className="muted-light">Australian diamond jewellery, crafted with transparency and backed by a lifetime promise.</p>
-          <div className="pay">VISA · Mastercard · PayPal · Apple Pay · Afterpay</div>
+          <div className="pay">{paymentNames(store.methods).join(' · ')}</div>
+          <p className="footer-contact">{store.phone && <a href={telOf(store.phone)}>{store.phone}</a>}{store.email && <a href={`mailto:${store.email}`}>{store.email}</a>}</p>
         </div>
         <div><h4>Shop</h4><Link to="/shop/engagement">Engagement Rings</Link><Link to="/shop/wedding">Wedding Rings</Link><Link to="/shop/earrings">Earrings</Link><Link to="/shop/necklaces">Necklaces</Link><Link to="/shop/engagement?stock=ready">Ready to Ship</Link></div>
-        <div><h4>The DIAMORA Promise</h4><Link to="/policies/buyback">Lifetime Buyback</Link><Link to="/policies/warranty">Lifetime Warranty</Link><Link to="/policies/returns">30-Day Returns</Link><Link to="/policies/shipping">Shipping & Delivery</Link><Link to="/track-order">Order Tracking</Link></div>
-        <div><h4>Help</h4><Link to="/guides/engagement-rings">Engagement Ring Guidance</Link><Link to="/guides/wedding-rings">Wedding Ring Guidance</Link><Link to="/education">Diamond Education</Link><Link to="/ring-size-guide">Ring Size Guide</Link><Link to="/faq">FAQs</Link><Link to="/contact">Contact Us</Link><Link to="/about">About Us</Link><Link to="/our-craft">Our Craft</Link></div>
+        <div><h4>The DIAMORA Promise</h4><Link to="/lifetime-buyback">Lifetime Buyback</Link><Link to="/policies/warranty">Lifetime Warranty</Link><Link to="/policies/returns">30-Day Returns</Link><Link to="/policies/shipping">Shipping & Delivery</Link><Link to="/track-order">Order Tracking</Link></div>
+        <div><h4>Help</h4><Link to="/guides/engagement-rings">Engagement Ring Guidance</Link><Link to="/guides/wedding-rings">Wedding Ring Guidance</Link><Link to="/education">Diamond Education</Link><Link to="/ring-size-guide">Ring Size Guide</Link><Link to="/faq">FAQs</Link><Link to="/book">Book a Consultation</Link><Link to="/contact">Contact Us</Link><Link to="/about">About Us</Link><Link to="/our-craft">Our Craft</Link></div>
       </div>
       <div className="container footer-legal">
-        <span>© 2026 DIAMORA PTY LTD · ABN to be confirmed · Prices in AUD incl. GST · Nothing here limits your rights under the Australian Consumer Law.</span>
+        <span>© {new Date().getFullYear()} {store.storeName || 'DIAMORA PTY LTD'}{store.abn && ` · ABN ${store.abn}`} · Prices in AUD incl. GST · Nothing here limits your rights under the Australian Consumer Law.</span>
         <span className="legal-links"><Link to="/policies/terms">Terms</Link><Link to="/policies/privacy">Privacy</Link><Link to="/policies/returns">Returns</Link></span>
       </div>
     </footer>

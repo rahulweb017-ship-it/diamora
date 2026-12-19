@@ -2,6 +2,8 @@ import { createContext, useContext, useEffect, useState } from 'react';
 
 // Bag + wishlist kept in localStorage for the sample. Swap for a real cart API / Shopify later.
 const Ctx = createContext(null);
+// Saved product cards (wishlist, recently viewed) get today's price and photo; removed products drop out.
+export const freshCards = (list) => fetch('/api/products').then((r) => r.json()).then(({ items }) => list.map((c) => items.find((p) => p.slug === c.slug)).filter(Boolean)).catch(() => list);
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 
 export function StoreProvider({ children }) {
@@ -23,6 +25,7 @@ export function StoreProvider({ children }) {
 
   useEffect(() => localStorage.setItem('dia-bag', JSON.stringify(bag)), [bag]);
   useEffect(() => localStorage.setItem('dia-wish', JSON.stringify(wish)), [wish]);
+  useEffect(() => { if (wish.length) freshCards(wish).then(setWish); }, []);
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(''), 2400); return () => clearTimeout(t); }, [toast]);
 
   const addToBag = (item) => {

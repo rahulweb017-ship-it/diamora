@@ -1,4 +1,6 @@
-export const aud = (n) => (n || 0).toLocaleString('en-AU', { style: 'currency', currency: 'AUD', maximumFractionDigits: 0 });
+// Whole dollars stay short ($2,499); anything else shows exact cents ($624.75).
+export const aud = (n) => { const c = Math.round((n || 0) * 100) / 100, d = Number.isInteger(c) ? 0 : 2; return c.toLocaleString('en-AU', { style: 'currency', currency: 'AUD', minimumFractionDigits: d, maximumFractionDigits: d }); };
+export const aud2 = (n) => (n || 0).toLocaleString('en-AU', { style: 'currency', currency: 'AUD' });
 export const fmtDate = (s) => new Date(s).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
 export const fmtTime = (s) => new Date(s).toLocaleString('en-AU', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
@@ -31,3 +33,6 @@ export function Badge({ status }) {
   const [label, tone] = STATUS[status] || [status, 'grey'];
   return <span className={`badge ${tone}`}>{label}</span>;
 }
+
+export const MEETINGS = { video: 'Video call', phone: 'Phone call' };
+export const dayText = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });

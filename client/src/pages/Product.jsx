@@ -1,19 +1,13 @@
-import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import ProductCard, { aud } from '../components/ProductCard.jsx';
+import { Fragment, useEffect, useState } from 'react';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
+import ProductCard, { aud, aud2 } from '../components/ProductCard.jsx';
 import { img } from '../images.js';
-import { useStore } from '../store.jsx';
+import { freshCards, useStore } from '../store.jsx';
 import { linePrice, stoneOptions, STONE_NAME, daysLeft } from '../pricing.js';
-// Ring size chart: [AU/NZ letter, inner diameter mm, circumference mm, US/Canada]
-const SIZE_CHART = [
-  ['F', 14.1, 44.2, '3'], ['G', 14.5, 45.5, '3½'], ['H', 14.9, 46.7, '4'], ['I', 15.3, 48.0, '4½'], ['J', 15.5, 48.7, '4¾'],
-  ['K', 15.9, 49.9, '5¼'], ['L', 16.3, 51.2, '5¾'], ['M', 16.7, 52.5, '6¼'], ['N', 17.1, 53.8, '6¾'], ['O', 17.5, 55.0, '7¼'],
-  ['P', 17.9, 56.3, '7¾'], ['Q', 18.3, 57.6, '8¼'], ['R', 18.7, 58.9, '8¾'], ['S', 19.2, 60.1, '9¼'], ['T', 19.6, 61.4, '9¾'],
-  ['U', 20.0, 62.7, '10¼'], ['V', 20.4, 64.0, '10¾'],
-];
-const SIZES = SIZE_CHART.map(([s]) => s);
+import { CATEGORIES, availability, buybackOf, defaultPurity, exGst, isBusinessDay, mediaFor, METALS, purityName, purityOptions, RING_CATS, RING_SIZES, sizesFor } from '../rules.js';
+import { useStoreInfo } from '../storeInfo.js';
 
-function SizeGuide({ size, onPick, onClose }) {
+function SizeGuide({ sizes, size, onPick, onClose }) {
   useEffect(() => {
     const k = (e) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', k); document.body.style.overflow = 'hidden';
@@ -28,7 +22,7 @@ function SizeGuide({ size, onPick, onClose }) {
         <table className="sg-table">
           <thead><tr><th>Diameter (mm)</th><th>Circumference (mm)</th><th>Australia &amp; NZ</th><th>USA &amp; Canada</th></tr></thead>
           <tbody>
-            {SIZE_CHART.map(([au, d, c, us]) => (
+            {sizes.map(([au, d, c, us]) => (
               <tr key={au} className={size === au ? 'on' : ''} onClick={() => { onPick(au); onClose(); }}>
                 <td>{d.toFixed(1)}</td><td>{c.toFixed(1)}</td><td><b>{au}</b></td><td>{us}</td>
               </tr>
@@ -44,12 +38,11 @@ function SizeGuide({ size, onPick, onClose }) {
     </div>
   );
 }
-const METAL_NAME = { yellow: 'Yellow gold', white: 'White gold', rose: 'Rose gold', mixed: 'Mixed metal (two-tone)' };
 
-// Delivery estimate: business days only (weekends skipped).
+// Delivery estimate: business days only (weekends and public holidays skipped).
 function addBusinessDays(from, n) {
   const d = new Date(from);
-  while (n > 0) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) n--; }
+  while (n > 0) { d.setDate(d.getDate() + 1); if (isBusinessDay(d)) n--; }
   return d;
 }
 const fmtDay = (d) => d.toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -116,8 +109,20 @@ function Accordion({ title, children, open = false }) {
   );
 }
 
+// Only details that exist are listed; empty rows are never shown.
+function specs(p, stone, metal, purity) {
+  const diamond = p.carat > 0 && p.origin !== 'none' && [`${p.carat.toFixed(2)}ct ${p.shape}`, p.colour && `${p.colour} colour`, p.clarity && `${p.clarity} clarity`].filter(Boolean).join(', ');
+  return [
+    ['Diamond', diamond], ['Stone type', p.origin === 'none' ? 'Solid gold, no diamond' : `${STONE_NAME[stone]} diamond`], ['Style', p.style],
+    ['Metal', metal === 'platinum' ? 'Platinum 950' : `${METALS[metal]}, ${purity}`], ['Gold weight', p.goldWeight], ['Band width', p.bandWidth],
+    ['Certificate', /^not applicable$/i.test(p.report || '') ? '' : p.report],
+  ].filter(([, v]) => v);
+}
+
 export default function Product() {
   const { slug } = useParams();
+  const [query] = useSearchParams();
+  const store = useStoreInfo();
   const [p, setP] = useState(null);
   const [related, setRelated] = useState([]);
   const [look, setLook] = useState([]);
@@ -136,8 +141,11 @@ export default function Product() {
     setView(0); setAdded(false);
     fetch(`/api/products/${slug}`).then((r) => r.json()).then((d) => {
       if (d.error) { setP({ missing: true }); return; }
-      setP(d); setMetal(d.metal || 'yellow'); setStone(d.origin);
-      setRecent(readRecent().filter((x) => x.slug !== d.slug).slice(0, 4)); rememberViewed(d);
+      const m = d.metals.includes(query.get('metal')) ? query.get('metal') : d.metal;
+      setP(d); setMetal(m); setPurity(defaultPurity(d, m)); setStone(d.origin); setSize('');
+      const seen = readRecent().filter((x) => x.slug !== d.slug);
+      if (seen.length) freshCards(seen).then((l) => setRecent(l.slice(0, 4))); else setRecent([]);
+      rememberViewed(d);
       const lk = LOOK[d.category];
       if (lk) fetch(`/api/products?category=${lk[0]}`).then((r) => r.json()).then((x) => {
         const items = x.items || [];
@@ -153,28 +161,35 @@ export default function Product() {
   const { price, was, promo } = linePrice(p, stone, purity);
   const left = promo && daysLeft(promo.end);
   // Physical stock is the default stone; the other stone is made to order.
-  const inStock = p.stock === 'ready' && (p.origin === 'none' || stone === p.origin);
-  const dispatch = inStock ? p.dispatch : 'Made to order: 3–4 weeks';
-  const isRing = ['engagement', 'wedding'].includes(p.category);
-  const canBuy = !isRing || size;
+  const avail = availability(p, stone);
+  const inStock = avail === 'ready';
+  const soldOut = avail === 'sold';
+  const dispatch = inStock ? 'Dispatches in 1–2 business days' : 'Made to order: 3–4 weeks';
+  const isRing = RING_CATS.includes(p.category);
+  const sizes = sizesFor(p);
+  const purities = purityOptions(p, metal);
+  const canBuy = !soldOut && (!isRing || size);
+  const founding = store.founding;
 
-  const videos = (p.videos || [p.video]).filter(Boolean);
+  // Photos and videos follow the chosen metal.
+  const { image, gallery, videos } = mediaFor(p, metal);
+  const otherMetal = p.metals.length > 1 && Object.keys(p.metalMedia || {}).length > 0 && !p.metalMedia[metal]?.gallery?.length;
+  const pickMetal = (m) => { setMetal(m); setView(0); setAdded(false); const o = purityOptions(p, m); if (!o.includes(purity)) setPurity(defaultPurity(p, m)); };
+  const add = () => { addToBag({ slug: p.slug, name: p.name, image, price, was, stone: p.origin === 'none' ? '' : stone, metal, purity, size: isRing ? size : '' }); setAdded(true); };
   const playing = typeof view === 'string' ? videos[Number(view.slice(1))] : null;
 
   return (
     <main className="container shop">
-      <nav className="crumbs" aria-label="Breadcrumb"><Link to="/">Home</Link> / <Link to={`/shop/${p.category}`}>{p.category[0].toUpperCase() + p.category.slice(1)}</Link> / {p.name}</nav>
+      <nav className="crumbs" aria-label="Breadcrumb"><Link to="/">Home</Link> / <Link to={`/shop/${p.category}`}>{CATEGORIES[p.category] || p.category}</Link> / {p.name}</nav>
       <div className="pdp">
         <div className="gallery">
           <div className="thumbs-v">
-            {p.gallery.map((g, i) => (
+            {gallery.map((g, i) => (
               <button key={g} className={`thumb ${view === i ? 'on' : ''}`} onClick={() => setView(i)} aria-label={`View image ${i + 1}`}>
                 <img src={img(g, 160, 160)} alt="" />
               </button>
             ))}
-            {videos.length > 0
-              ? videos.map((v, i) => <button key={v} className={`thumb vid has ${view === `v${i}` ? 'on' : ''}`} onClick={() => setView(`v${i}`)} aria-label={videos.length > 1 ? `Play product video ${i + 1}` : 'Play product video'}><img src={img(p.image, 160, 160)} alt="" /><span>▶{videos.length > 1 && <small>{i + 1}</small>}</span></button>)
-              : <button className="thumb vid" disabled title="Video coming with final photography">360°</button>}
+            {videos.map((v, i) => <button key={v} className={`thumb vid has ${view === `v${i}` ? 'on' : ''}`} onClick={() => setView(`v${i}`)} aria-label={videos.length > 1 ? `Play product video ${i + 1}` : 'Play product video'}><img src={img(image, 160, 160)} alt="" /><span>▶{videos.length > 1 && <small>{i + 1}</small>}</span></button>)}
           </div>
           <div
             className={`gallery-main ${zoom ? 'zooming' : ''}`}
@@ -182,26 +197,38 @@ export default function Product() {
             onMouseLeave={() => setZoom(null)}
           >
             {playing
-              ? <video key={playing} className="pdp-video" src={playing} poster={img(p.image, 1100, 1100)} autoPlay muted loop playsInline controls />
-              : <><img src={img(p.gallery[view], 1400, 1400)} alt={p.name} style={zoom ? { transformOrigin: zoom } : undefined} /><span className="zoom-hint">Hover to zoom</span></>}
+              ? <video key={playing} className="pdp-video" src={playing} poster={img(image, 1100, 1100)} autoPlay muted loop playsInline controls />
+              : <><img src={img(gallery[view] || image, 1400, 1400)} alt={`${p.name} in ${METALS[metal].toLowerCase()}`} style={zoom ? { transformOrigin: zoom } : undefined} /><span className="zoom-hint">Hover to zoom</span></>}
             {videos.length > 0 && !playing && <button className="play-chip" onClick={(e) => { e.stopPropagation(); setView('v0'); }}>▶ {videos.length > 1 ? `Watch videos (${videos.length})` : 'Watch video'}</button>}
-            {inStock && <span className="tag">Ready to ship</span>}
+            {soldOut ? <span className="tag sold">Sold out</span> : inStock && <span className="tag">Ready to ship</span>}
           </div>
+          {otherMetal && <p className="muted small pdp-metal-note">These photos show the design in another metal colour. {METALS[metal]} photos are on the way.</p>}
         </div>
 
         <div className="buy">
           <p className="eyebrow">{p.sku}</p>
           <h1 className="page-title">{p.name}</h1>
-          <p className="muted">{p.carat ? `${p.carat.toFixed(2)}ct ${p.shape} ${stone === 'lab' ? 'lab grown' : 'natural'} diamond · ` : ''}{METAL_NAME[metal]}</p>
+          <p className="muted">{p.carat ? `${p.carat.toFixed(2)}ct ${p.shape} ${stone === 'lab' ? 'lab grown' : 'natural'} diamond · ` : ''}{METALS[metal]}</p>
           <div className="price">{aud(price)}{promo && <s className="was">{aud(was)}</s>} <small>incl. GST</small></div>
-          {promo && <p className="promo-line"><span className="sale-tag">{promo.badge || promo.name}</span>{promo.name}{left !== null && left <= 30 && ` · ends in ${left} day${left === 1 ? '' : 's'}`}</p>}
-          <p className="afterpay">or 4 interest-free payments of {aud(price / 4)} with Afterpay</p>
+          {promo && <p className="promo-line"><span className="sale-tag">{promo.badge}</span>{left !== null && left <= 30 && `Ends in ${left} day${left === 1 ? '' : 's'}`}</p>}
+          {store.methods.some((m) => m.id === 'afterpay') && <p className="afterpay">or 4 interest-free payments of {aud2(price / 4)} with Afterpay</p>}
+          {founding.open && (
+            <section className="bb-box" aria-label="Founding Customer Lifetime Buyback">
+              <h2>Your Lifetime Buyback</h2>
+              <dl>
+                <dt>Purchase price</dt><dd>{aud2(price)}</dd>
+                <dt>Price excluding GST</dt><dd>{aud2(exGst(price))}</dd>
+                <dt>Buyback amount, fixed for life</dt><dd><b>{aud2(buybackOf(price, founding.percent))}</b></dd>
+              </dl>
+              <p>{founding.percent}% of your purchase price excluding GST, for eligible Founding Customers. <Link to="/lifetime-buyback" className="link">How Lifetime Buyback works</Link></p>
+            </section>
+          )}
 
           <div className="opt">
-            <span className="opt-label">Metal · <b>{METAL_NAME[metal]}</b></span>
+            <span className="opt-label">Metal · <b>{METALS[metal]}</b></span>
             <div className="swatches big">
-              {(p.metals || ['yellow', 'white', 'rose']).map((m) => (
-                <button key={m} aria-label={METAL_NAME[m]} className={`sw ${m[0]} ${metal === m ? 'on' : ''}`} onClick={() => setMetal(m)} />
+              {p.metals.map((m) => (
+                <button key={m} aria-label={METALS[m]} className={`sw ${m[0]} ${metal === m ? 'on' : ''}`} title={METALS[m]} aria-pressed={metal === m} onClick={() => pickMetal(m)} />
               ))}
             </div>
           </div>
@@ -224,51 +251,49 @@ export default function Product() {
             </div>
           )}
           <div className="opt">
-            <span className="opt-label">Gold purity</span>
+            <span className="opt-label">{metal === 'platinum' ? 'Platinum purity' : 'Gold purity'}</span>
             <div className="pills">
-              {p.purity.map((k) => <button key={k} className={`pill ${purity === k ? 'on' : ''}`} onClick={() => setPurity(k)}>{k}</button>)}
+              {purities.map((k) => <button key={k} className={`pill ${purity === k ? 'on' : ''}`} aria-pressed={purity === k} onClick={() => setPurity(k)}>{purityName(k)}</button>)}
             </div>
           </div>
           {isRing && (
             <div className="opt">
-              <div className="opt-row"><label className="opt-label" htmlFor="size">Size: <b>{size || 'Select'}</b>{size && <span className="muted"> · US {SIZE_CHART.find(([a]) => a === size)[3]}</span>}</label><button type="button" className="link small sg-open" onClick={() => setGuide(true)}>📏 Size guide</button></div>
+              <div className="opt-row"><label className="opt-label" htmlFor="size">Size: <b>{size || 'Select'}</b>{size && <span className="muted"> · US {RING_SIZES.find(([a]) => a === size)[3]}</span>}</label><button type="button" className="link small sg-open" onClick={() => setGuide(true)}>📏 Size guide</button></div>
               <div className="sizes">
                 <select id="size" className="size-select" value={size} onChange={(e) => setSize(e.target.value)}>
                   <option value="">Select your size (Australian)</option>
-                  {SIZE_CHART.map(([au, , c, us]) => <option key={au} value={au}>{au}  —  US {us}  ·  {c.toFixed(1)} mm</option>)}
+                  {sizes.map(([au, , c, us]) => <option key={au} value={au}>{au}  —  US {us}  ·  {c.toFixed(1)} mm</option>)}
                 </select>
               </div>
-              {guide && <SizeGuide size={size} onPick={setSize} onClose={() => setGuide(false)} />}
+              {guide && <SizeGuide sizes={sizes} size={size} onPick={setSize} onClose={() => setGuide(false)} />}
             </div>
           )}
 
-          <button className="btn wide" id="buy-btn" disabled={!canBuy} onClick={() => { addToBag({ slug: p.slug, name: p.name, image: p.image, price, was, stone: p.origin === 'none' ? '' : stone, metal, purity, size: isRing ? size : '' }); setAdded(true); }}>
-            {added ? '✓ Added to bag' : canBuy ? `Add to Bag — ${aud(price)}` : 'Select a ring size'}
+          <button className="btn wide" id="buy-btn" disabled={!canBuy} onClick={add}>
+            {soldOut ? 'Sold out' : added ? '✓ Added to bag' : canBuy ? `Add to Bag — ${aud(price)}` : 'Select a ring size'}
           </button>
+          {soldOut && <p className="muted small">{stones.length > 1 ? `This piece is sold out in ${STONE_NAME[stone]}. The other stone type can still be made to order, or ` : 'This piece is sold out for now. You can '}<Link to="/contact" className="link">ask us about making one for you</Link>.</p>}
           <div className="buy-row">
             <button className={`btn btn-outline ${isWished(p.slug) ? 'wished' : ''}`} onClick={() => toggleWish(p)}>{isWished(p.slug) ? '♥ Saved' : '♡ Wishlist'}</button>
-            <a href="/#consult" className="btn btn-outline">Book a consultation</a>
+            <Link to="/book" className="btn btn-outline">Book a consultation</Link>
           </div>
 
-          <DeliveryEstimate ready={p.stock === 'ready'} />
+          {!soldOut && <DeliveryEstimate ready={inStock} />}
 
           <ul className="perks">
-            <li>🚚 <span><b>{dispatch}</b> Free insured, signature-required delivery</span></li>
-            <li>↺ <span><b>30-day returns</b> Plus lifetime buyback (subject to terms)</span></li>
+            <li>🚚 <span>{!soldOut && <b>{dispatch}</b>} Free insured, signature-required delivery</span></li>
+            <li>↺ <span><b>30-day returns</b> On eligible pieces, plus a lifetime manufacturing warranty</span></li>
             <li>🎁 <span><b>Complimentary gift packaging</b> Presented in a DIAMORA ring box</span></li>
           </ul>
 
           <Accordion title="Details & specifications" open>
             <dl className="specs">
-              {p.carat > 0 && <><dt>Diamond</dt><dd>{p.carat.toFixed(2)}ct {p.shape}, {p.colour} colour, {p.clarity} clarity</dd></>}
-              <dt>Stone type</dt><dd>{p.origin === 'none' ? 'Solid gold' : `${STONE_NAME[stone]} diamond`}</dd>
-              <dt>Style</dt><dd>{p.style}</dd>
-              <dt>Certificate</dt><dd>{p.report}</dd>
+              {specs(p, stone, metal, purity).map(([k, v]) => <Fragment key={k}><dt>{k}</dt><dd>{v}</dd></Fragment>)}
             </dl>
           </Accordion>
           {p.carat > 0 && ['engagement', 'wedding'].includes(p.category) && <Accordion title="See the diamond size on a hand"><SizeOnHand key={p.slug} carat={p.carat} shape={p.shape} /></Accordion>}
-          <Accordion title="Delivery & returns"><p>Free insured express delivery Australia-wide. 30-day change-of-mind returns on eligible items. Your Australian Consumer Law rights are not affected.</p></Accordion>
-          <Accordion title="Lifetime buyback & exchange"><p>Get an itemised estimate based on gold weight, purity and approved diamond terms. Estimates are subject to inspection.</p></Accordion>
+          <Accordion title="Delivery & returns"><p>Free insured express delivery Australia-wide. 30-day change-of-mind returns on eligible items. Custom, engraved and resized pieces can’t be returned for a change of mind. Your Australian Consumer Law rights are not affected.</p></Accordion>
+          <Accordion title="Lifetime Buyback and Exchange"><p>Founding Customers can sell back, exchange or upgrade eligible pieces for {founding.percent}% of the original purchase price, excluding GST. The amount is fixed for life and does not change with diamond or gold prices. Conditions apply. <Link to="/lifetime-buyback" className="link">How Lifetime Buyback works</Link></p></Accordion>
           <Accordion title="Care guide"><p>Clean gently with warm soapy water and a soft brush. Store separately to avoid scratches. Free annual clean & check.</p></Accordion>
           <p className="muted small">Illustrative sample. Specifications, price and photography to be verified before publishing.</p>
         </div>
@@ -276,8 +301,8 @@ export default function Product() {
 
       <div className="sticky-buy">
         <div><strong>{p.name}</strong><span>{aud(price)}</span></div>
-        <button className="btn" onClick={() => (canBuy ? addToBag({ slug: p.slug, name: p.name, image: p.image, price, was, stone: p.origin === 'none' ? '' : stone, metal, purity, size: isRing ? size : '' }) : document.querySelector('.sizes')?.scrollIntoView({ behavior: 'smooth', block: 'center' }))}>
-          {canBuy ? 'Add to Bag' : 'Choose size'}
+        <button className="btn" disabled={soldOut} onClick={() => (canBuy ? add() : document.querySelector('.sizes')?.scrollIntoView({ behavior: 'smooth', block: 'center' }))}>
+          {soldOut ? 'Sold out' : canBuy ? 'Add to Bag' : 'Choose size'}
         </button>
       </div>
 
