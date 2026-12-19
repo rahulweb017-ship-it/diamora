@@ -1,4 +1,4 @@
-import MediaField from './MediaField.jsx';
+import MediaList from './MediaList.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import { api, aud } from './api.jsx';
 
@@ -14,6 +14,12 @@ function Editor({ initial, onClose, onSaved }) {
   const isNew = !initial.slug;
   const [p, setP] = useState({ ...EMPTY, ...initial });
   const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(0); // uploads in progress
+  const photosOf = (x) => [...new Set([x.image, ...(x.gallery || [])].filter(Boolean))];
+  const videosOf = (x) => (x.videos || [x.video]).filter(Boolean);
+  const photos = photosOf(p), videos = videosOf(p);
+  const setPhotos = (fn) => setP((x) => { const g = fn(photosOf(x)); return { ...x, gallery: g, image: g[0] || '' }; });
+  const setVideos = (fn) => setP((x) => { const v = fn(videosOf(x)); return { ...x, videos: v, video: v[0] || '' }; });
   const set = (k) => (e) => setP({ ...p, [k]: e.target.value });
   const save = async (e) => {
     e.preventDefault(); setErr('');
@@ -36,22 +42,8 @@ function Editor({ initial, onClose, onSaved }) {
               <Field label="Category"><select value={p.category} onChange={set('category')}>{CATS.map((c) => <option key={c}>{c}</option>)}</select></Field>
             </div>
           </div>
-          <div className="ed-grid">
-            <MediaField label="Main image" kind="image" value={p.image} onChange={(u) => setP({ ...p, image: u, gallery: [u, ...(p.gallery || []).slice(1)] })} hint="Square photos on a plain background work best." />
-            <MediaField label="Product video (optional)" kind="video" value={p.video} onChange={(u) => setP({ ...p, video: u })} hint="Shown in the gallery with a play button — ideal for 360° spins." />
-          </div>
-          <div className="fld">
-            <span>More gallery photos</span>
-            <div className="gal-edit">
-              {(p.gallery || []).slice(1).map((g, i) => (
-                <div key={g + i} className="gal-thumb">
-                  <img src={g.includes('unsplash') ? `${g}?w=200&h=200&fit=crop` : g} alt="" />
-                  <button type="button" aria-label="Remove photo" onClick={() => setP({ ...p, gallery: p.gallery.filter((_, k) => k !== i + 1) })}>✕</button>
-                </div>
-              ))}
-              <div className="gal-add"><MediaField label="" kind="image" value="" onChange={(u) => u && setP({ ...p, gallery: [...(p.gallery?.length ? p.gallery : [p.image]), u] })} /></div>
-            </div>
-          </div>
+          <MediaList label="Photos" kind="image" items={photos} onChange={setPhotos} onBusy={(b) => setBusy((n) => n + (b ? 1 : -1))} hint="The main photo shows in the shop. Square photos on a plain background work best." />
+          <MediaList label="Videos (optional)" kind="video" max={3} items={videos} onChange={setVideos} onBusy={(b) => setBusy((n) => n + (b ? 1 : -1))} hint="Up to 3 per product, shown in the gallery with a play button." />
           <Field label="Description"><textarea rows="3" value={p.description} onChange={set('description')} /></Field>
 
           <h4>Inventory</h4>
@@ -85,7 +77,7 @@ function Editor({ initial, onClose, onSaved }) {
           </div>
           {err && <p className="ad-err">{err}</p>}
         </div>
-        <div className="panel-foot"><button type="button" className="ad-btn" onClick={onClose}>Cancel</button><button className="ad-btn primary">{isNew ? 'Create product' : 'Save changes'}</button></div>
+        <div className="panel-foot"><button type="button" className="ad-btn" onClick={onClose}>Cancel</button><button className="ad-btn primary" disabled={busy > 0}>{busy > 0 ? 'Uploading…' : isNew ? 'Create product' : 'Save changes'}</button></div>
       </form>
     </aside>
   );
@@ -130,7 +122,7 @@ export default function Products() {
             {list.map((p) => (
               <tr key={p.slug}>
                 <td><img className="tbl-img" src={`${p.image}${p.image?.includes('unsplash') ? '?w=90&h=90&fit=crop' : ''}`} alt="" /></td>
-                <td onClick={() => setEdit(p)} className="clickable"><b>{p.name}</b>{p.video && <span className="badge purple sm">▶ Video</span>}<small className="block ad-muted">{p.sku}{p.status !== 'active' && ` · ${p.status}`}</small></td>
+                <td onClick={() => setEdit(p)} className="clickable"><b>{p.name}</b>{p.video && <span className="badge purple sm">▶ {p.videos?.length > 1 ? `${p.videos.length} videos` : 'Video'}</span>}<small className="block ad-muted">{p.sku}{p.status !== 'active' && ` · ${p.status}`}</small></td>
                 <td className="cap">{p.category}</td>
                 <td className="cap">{p.carat ? `${Number(p.carat).toFixed(2)}ct ${p.shape} · ${p.stoneChoice ? 'lab / natural' : p.origin}` : '—'}</td>
                 <td>{p.stock === 'ready' ? <span className="badge green">Ready to ship</span> : <span className="badge grey">Made to order</span>}</td>

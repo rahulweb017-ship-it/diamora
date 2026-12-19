@@ -101,7 +101,7 @@ function SizeOnHand({ carat, shape }) {
 const RECENT_KEY = 'diamora-recent';
 const readRecent = () => { try { return JSON.parse(localStorage.getItem(RECENT_KEY)) || []; } catch { return []; } };
 function rememberViewed(p) {
-  const { gallery, description, video, ...card } = p;
+  const { gallery, description, video, videos, ...card } = p;
   const list = [card, ...readRecent().filter((x) => x.slug !== p.slug)].slice(0, 9);
   try { localStorage.setItem(RECENT_KEY, JSON.stringify(list)); } catch {}
 }
@@ -158,6 +158,9 @@ export default function Product() {
   const isRing = ['engagement', 'wedding'].includes(p.category);
   const canBuy = !isRing || size;
 
+  const videos = (p.videos || [p.video]).filter(Boolean);
+  const playing = typeof view === 'string' ? videos[Number(view.slice(1))] : null;
+
   return (
     <main className="container shop">
       <nav className="crumbs" aria-label="Breadcrumb"><Link to="/">Home</Link> / <Link to={`/shop/${p.category}`}>{p.category[0].toUpperCase() + p.category.slice(1)}</Link> / {p.name}</nav>
@@ -169,19 +172,19 @@ export default function Product() {
                 <img src={img(g, 160, 160)} alt="" />
               </button>
             ))}
-            {p.video
-              ? <button className={`thumb vid has ${view === 'video' ? 'on' : ''}`} onClick={() => setView('video')} aria-label="Play product video"><img src={img(p.image, 160, 160)} alt="" /><span>▶</span></button>
+            {videos.length > 0
+              ? videos.map((v, i) => <button key={v} className={`thumb vid has ${view === `v${i}` ? 'on' : ''}`} onClick={() => setView(`v${i}`)} aria-label={videos.length > 1 ? `Play product video ${i + 1}` : 'Play product video'}><img src={img(p.image, 160, 160)} alt="" /><span>▶{videos.length > 1 && <small>{i + 1}</small>}</span></button>)
               : <button className="thumb vid" disabled title="Video coming with final photography">360°</button>}
           </div>
           <div
             className={`gallery-main ${zoom ? 'zooming' : ''}`}
-            onMouseMove={(e) => { if (view === 'video') return; const r = e.currentTarget.getBoundingClientRect(); setZoom(`${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`); }}
+            onMouseMove={(e) => { if (playing) return; const r = e.currentTarget.getBoundingClientRect(); setZoom(`${((e.clientX - r.left) / r.width) * 100}% ${((e.clientY - r.top) / r.height) * 100}%`); }}
             onMouseLeave={() => setZoom(null)}
           >
-            {view === 'video'
-              ? <video className="pdp-video" src={p.video} poster={img(p.image, 1100, 1100)} autoPlay muted loop playsInline controls />
+            {playing
+              ? <video key={playing} className="pdp-video" src={playing} poster={img(p.image, 1100, 1100)} autoPlay muted loop playsInline controls />
               : <><img src={img(p.gallery[view], 1400, 1400)} alt={p.name} style={zoom ? { transformOrigin: zoom } : undefined} /><span className="zoom-hint">Hover to zoom</span></>}
-            {p.video && view !== 'video' && <button className="play-chip" onClick={(e) => { e.stopPropagation(); setView('video'); }}>▶ Watch video</button>}
+            {videos.length > 0 && !playing && <button className="play-chip" onClick={(e) => { e.stopPropagation(); setView('v0'); }}>▶ {videos.length > 1 ? `Watch videos (${videos.length})` : 'Watch video'}</button>}
             {inStock && <span className="tag">Ready to ship</span>}
           </div>
         </div>

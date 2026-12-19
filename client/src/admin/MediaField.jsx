@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react';
 import { token } from './api.jsx';
 
-const ACCEPT = { image: 'image/jpeg,image/png,image/webp,image/avif', video: 'video/mp4,video/quicktime,video/webm' };
-const MAX = { image: 10, video: 80 };
-const preview = (u) => (u?.includes('unsplash') ? `${u}?w=400&h=400&fit=crop` : u);
+export const ACCEPT = { image: 'image/jpeg,image/png,image/webp,image/avif', video: 'video/mp4,video/quicktime,video/webm' };
+export const MAX = { image: 10, video: 80 };
+export const preview = (u) => (u?.includes('unsplash') ? `${u}?w=400&h=400&fit=crop` : u);
 
 // Upload with progress (XHR, since fetch has no upload progress).
-function upload(file, onProgress) {
+export function upload(file, onProgress) {
   return new Promise((resolve, reject) => {
     const x = new XMLHttpRequest();
     x.open('POST', '/api/admin/upload');

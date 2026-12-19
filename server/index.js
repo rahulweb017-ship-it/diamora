@@ -301,14 +301,25 @@ admin.get('/stats', need('dashboard'), (req, res) => {
 });
 
 admin.get('/products', need('products'), (req, res) => res.json(db().products));
+// A product has a list of photos (first = main) and up to 3 videos. image and video mirror the first of each.
+const MAX_VIDEOS = 3;
+const cleanList = (a) => [...new Set(a.filter((u) => typeof u === 'string' && u.trim()))];
+const tooManyVideos = (b) => Array.isArray(b.videos) && cleanList(b.videos).length > MAX_VIDEOS;
+function syncMedia(p, body) {
+  p.gallery = cleanList([p.image, ...(Array.isArray(p.gallery) ? p.gallery : [])]);
+  if (Array.isArray(body.videos)) p.videos = cleanList(body.videos);
+  else if (body.video !== undefined || !Array.isArray(p.videos)) p.videos = cleanList([p.video]);
+  p.video = p.videos[0] || '';
+}
 admin.post('/products', need('products'), (req, res) => {
   const p = req.body;
+  if (tooManyVideos(p)) return res.status(400).json({ error: `A product can have up to ${MAX_VIDEOS} videos` });
   if (!p.name || !(p.price || (p.stoneChoice && p.priceLab && p.priceNatural))) return res.status(400).json({ error: 'Name and price are required' });
   const slug = (p.slug || p.name).toLowerCase().replace(/^the /, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
   if (db().products.some((x) => x.slug === slug)) return res.status(400).json({ error: 'A product with this name already exists' });
   const np = { id: Date.now(), metals: ['yellow', 'white', 'rose'], purity: ['9K', '14K', '18K'], gallery: [p.image], status: 'active', inventory: 0, carat: 0, ...p, slug, price: Number(p.price), carat: Number(p.carat || 0), inventory: Number(p.inventory || 0) };
   syncStonePrices(np);
-  np.gallery = [np.image, ...(p.gallery || []).filter((g) => g && g !== np.image)];
+  syncMedia(np, p);
   np.dispatch = np.stock === 'ready' ? 'Dispatches in 1–2 business days' : 'Made to order: 3–4 weeks';
   db().products.unshift(np); log(req.user, `Added product ${np.name}`); save(); res.status(201).json(np);
 });
@@ -322,9 +333,10 @@ function syncStonePrices(p) {
 admin.put('/products/:slug', need('products'), (req, res) => {
   const p = db().products.find((x) => x.slug === req.params.slug);
   if (!p) return res.status(404).json({ error: 'Not found' });
+  if (tooManyVideos(req.body)) return res.status(400).json({ error: `A product can have up to ${MAX_VIDEOS} videos` });
   Object.assign(p, req.body, { slug: p.slug, price: Number(req.body.price ?? p.price), carat: Number(req.body.carat ?? p.carat), inventory: Number(req.body.inventory ?? p.inventory) });
   syncStonePrices(p);
-  if (req.body.image && p.gallery?.[0] !== req.body.image) p.gallery = [req.body.image, ...(p.gallery || []).slice(1)];
+  syncMedia(p, req.body);
   p.dispatch = p.stock === 'ready' ? 'Dispatches in 1–2 business days' : 'Made to order: 3–4 weeks';
   log(req.user, `Edited ${p.name}`); save(); res.json(p);
 });

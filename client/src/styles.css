@@ -1329,3 +1329,4 @@ a.ann-side { gap: 7px; }
 .soh-reset { background: none; border: 0; padding: 0; margin-top: 10px; color: var(--gold-d); text-decoration: underline; cursor: pointer; font-size: 13px; }
 .soh .small { margin-top: 8px; }
 @media (max-width: 480px) { .soh { grid-template-columns: 120px 1fr; gap: 14px; } .soh-val b { font-size: 22px; } }
+.thumb.vid.has span small { font-size: 11px; margin-top: -14px; }
